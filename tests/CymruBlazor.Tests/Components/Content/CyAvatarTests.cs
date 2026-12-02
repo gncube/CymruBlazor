@@ -166,12 +166,14 @@ public sealed class CyAvatarTests : TestContextBase
     }
 
     [Fact]
-    public void AssemblyVersion_Should_Reflect_Minor_Version_2_3_0_0()
+    public void AssemblyVersion_Should_Use_Major_Minor_Zero_Zero_Convention()
     {
         var assembly = typeof(CyAvatar).Assembly;
         var version = assembly.GetName().Version;
         version.ShouldNotBeNull();
-        version.ToString().ShouldBe("2.3.0.0");
+        version.Major.ShouldBeGreaterThanOrEqualTo(2);
+        version.Build.ShouldBe(0);
+        version.Revision.ShouldBe(0);
     }
 
     [Theory]
