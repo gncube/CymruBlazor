@@ -1,0 +1,122 @@
+@page "/content/task-list"
+@namespace CymruBlazor.Demo.Pages.Components.Content
+@using CymruBlazor.Demo.SharedComponents
+
+<CyPageHeader Title="CyTaskList" Subtitle="NHS / GOV.UK task list pattern for multi-step services and clinical workflows.">
+    <Breadcrumb>
+        <CyBreadcrumb>
+            <CyBreadcrumbItem Text="Content" Href="/content" />
+            <CyBreadcrumbItem Text="CyTaskList" />
+        </CyBreadcrumb>
+    </Breadcrumb>
+</CyPageHeader>
+
+<div class="cb-tabs" role="tablist" aria-label="@Strings.Nav.ComponentDocumentationTabs">
+    <button type="button" role="tab" id="tab-examples" aria-controls="@(_activeTab == Tab.Examples ? "panel-examples" : null)" aria-selected="@(_activeTab == Tab.Examples)" class="cb-tab-btn @(_activeTab == Tab.Examples ? "active" : "")" @onclick="() => _activeTab = Tab.Examples">@Strings.Nav.Examples</button>
+    <button type="button" role="tab" id="tab-api" aria-controls="@(_activeTab == Tab.Api ? "panel-api" : null)" aria-selected="@(_activeTab == Tab.Api)" class="cb-tab-btn @(_activeTab == Tab.Api ? "active" : "")" @onclick="() => _activeTab = Tab.Api">@Strings.Nav.Api</button>
+    <button type="button" role="tab" id="tab-accessibility" aria-controls="@(_activeTab == Tab.Accessibility ? "panel-accessibility" : null)" aria-selected="@(_activeTab == Tab.Accessibility)" class="cb-tab-btn @(_activeTab == Tab.Accessibility ? "active" : "")" @onclick="() => _activeTab = Tab.Accessibility">@Strings.Nav.Accessibility</button>
+</div>
+
+@if (_activeTab == Tab.Examples)
+{
+    <div role="tabpanel" id="panel-examples" aria-labelledby="tab-examples" tabindex="0">
+        <span class="cb-panel-caption">Preview</span>
+        <div class="cb-workbench-preview" style="justify-content: flex-start; align-items: stretch; flex-direction: column; gap: var(--cymru-space-4);">
+
+            <h2 style="margin: 0; font-size: 1.125rem;">1. Referral Preparation Task List</h2>
+            <CyTaskList AriaLabel="Referral preparation tasks" Items="_tasks" OnItemClick="HandleTaskClick" />
+            @if (!string.IsNullOrEmpty(_selectedTask))
+            {
+                <p style="margin: 0; color: var(--cymru-color-text-muted);">Selected: @_selectedTask</p>
+            }
+
+            <h2 style="margin: 0; font-size: 1.125rem;">2. Numbered Task List (Welsh / Cymraeg)</h2>
+            <CyTaskList AriaLabel="Tasgau atgyfeirio" Items="_welshTasks" ShowNumbers="true" Text="_welshText" />
+
+        </div>
+
+        <div class="cb-playground-panel" style="padding:0; background:none; border:none;">
+            <span class="cb-panel-caption">Code</span>
+            <CyCodeBlock Code="@GeneratedCode" Language="razor" />
+            <a class="cb-open-in-github"
+               href="https://github.com/gncube/CymruBlazor/blob/main/src/CymruBlazor/Components/Content/CyTaskList.razor"
+               target="_blank" rel="noopener noreferrer">
+                Open in GitHub<span class="u-sr-only"> (opens in new tab)</span>
+            </a>
+        </div>
+    </div>
+}
+else if (_activeTab == Tab.Api)
+{
+    <div role="tabpanel" id="panel-api" aria-labelledby="tab-api" tabindex="0">
+        <DemoApiTable Parameters="_apiDocs" />
+    </div>
+}
+else
+{
+    <div role="tabpanel" id="panel-accessibility" aria-labelledby="tab-accessibility" tabindex="0">
+        <DemoAccessibilityChecklist Items="_a11yItems" />
+    </div>
+}
+
+@code {
+    private enum Tab { Examples, Api, Accessibility }
+
+    private Tab _activeTab = Tab.Examples;
+    private string? _selectedTask;
+
+    private readonly IReadOnlyList<CyTaskItem> _tasks =
+    [
+        new("Patient details") { Status = CyTaskStatus.Completed },
+        new("Medical history") { Hint = "Include current medications and allergies", Status = CyTaskStatus.InProgress },
+        new("Diagnostic results") { Status = CyTaskStatus.NotStarted },
+        new("Clinical review") { Status = CyTaskStatus.Error },
+        new("Submit referral") { Status = CyTaskStatus.CannotStartYet }
+    ];
+
+    private readonly IReadOnlyList<CyTaskItem> _welshTasks =
+    [
+        new("Manylion y claf") { Href = "content/task-list", Status = CyTaskStatus.Completed },
+        new("Hanes meddygol") { Href = "content/task-list", Status = CyTaskStatus.NotStarted }
+    ];
+
+    private readonly CyTaskListText _welshText = new()
+    {
+        Completed = "Wedi'i gwblhau",
+        NotStarted = "Heb ei gwblhau"
+    };
+
+    private void HandleTaskClick(CyTaskItem item)
+    {
+        _selectedTask = item.Title;
+    }
+
+    private string GeneratedCode => """
+        <CyTaskList AriaLabel="Referral tasks" Items="_tasks" OnItemClick="HandleTaskClick" />
+
+        @code {
+            private readonly IReadOnlyList<CyTaskItem> _tasks =
+            [
+                new("Patient details") { Href = "/tasks/patient", Status = CyTaskStatus.Completed },
+                new("Medical history") { Href = "/tasks/history", Hint = "Conditions and allergies", Status = CyTaskStatus.InProgress },
+                new("Submit referral") { Status = CyTaskStatus.CannotStartYet }
+            ];
+        }
+        """;
+
+    private readonly IReadOnlyList<DemoApiTable.ApiParameterDoc> _apiDocs =
+    [
+        new("CyTaskList.Items", "IReadOnlyList<CyTaskItem>?", "null", "The task items to display."),
+        new("CyTaskList.OnItemClick", "EventCallback<CyTaskItem>", "default", "Callback invoked when a task without Href is clicked."),
+        new("CyTaskList.ShowNumbers", "bool", "false", "Renders an ordered list (<ol>) with CSS step numbers."),
+        new("CyTaskList.AriaLabel", "string?", "null", "Accessible label for the task list."),
+        new("CyTaskList.Text", "CyTaskListText?", "null", "Localisable status text configuration.")
+    ];
+
+    private readonly IReadOnlyList<DemoAccessibilityChecklist.AccessibilityCriterion> _a11yItems =
+    [
+        new("Described-by wiring", "Each task link or button wires aria-describedby to its hint and status IDs."),
+        new("Locked tasks", "Tasks with CyTaskStatus.CannotStartYet render as non-interactive text."),
+        new("Theme contrast", "Tested with axe-core across light, dark, and high-contrast themes.")
+    ];
+}

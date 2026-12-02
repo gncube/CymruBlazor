@@ -1,0 +1,24 @@
+@inherits CyLayoutComponentBase
+@namespace CymruBlazor.Components.Theming
+@using CymruBlazor.Components.Content
+
+<button type="button"
+        id="@Id"
+        class="@CssClass"
+        style="@CssStyle"
+        disabled="@Disabled"
+        aria-label="@ComputedAriaLabel"
+        @onclick="HandleClickAsync"
+        @attributes="AdditionalAttributes">
+
+    @if (ShowIcon)
+    {
+        <CyIcon Name="@TargetIconName" Size="16" Class="cy-theme-toggle__icon" />
+    }
+
+    @if (ShowLabel)
+    {
+        <span class="cy-theme-toggle__label">@TargetLabel</span>
+    }
+
+</button>

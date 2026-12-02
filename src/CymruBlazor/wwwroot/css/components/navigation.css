@@ -479,3 +479,117 @@ body:has(.cy-theme-provider[data-theme="dark"]) .cy-navigation__link--active {
   min-height: 3.85rem;
   padding: 0.45rem 0.2rem 0.35rem 0.2rem;
 }
+
+/* ==========================================================================
+   CyBackLink
+   ========================================================================== */
+
+.cy-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cymru-space-1);
+  padding: var(--cymru-space-1) 0;
+  min-height: var(--cymru-touch-target-min);
+  border: 0;
+  background: transparent;
+  color: var(--cymru-color-link);
+  font-family: var(--cymru-font-family-base);
+  font-size: var(--cymru-font-size-sm);
+  font-weight: var(--cymru-font-weight-regular);
+  line-height: var(--cymru-line-height-body);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+
+.cy-back-link:hover {
+  color: var(--cymru-color-link-hover);
+  text-decoration-thickness: 2px;
+}
+
+.cy-back-link:focus-visible {
+  outline: var(--cymru-border-width-focus) solid var(--cymru-color-focus-outline);
+  outline-offset: 2px;
+  background-color: var(--cymru-color-focus);
+  color: var(--cymru-color-focus-text);
+  text-decoration: none;
+}
+
+.cy-back-link__icon {
+  flex-shrink: 0;
+  margin-inline-start: calc(var(--cymru-space-1) * -0.5);
+}
+
+/* ==========================================================================
+   CyActionLink
+   ========================================================================== */
+
+.cy-action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cymru-space-3);
+  padding: var(--cymru-space-1) 0;
+  min-height: var(--cymru-touch-target-min);
+  border: 0;
+  background: transparent;
+  color: var(--cymru-color-link);
+  font-family: var(--cymru-font-family-base);
+  font-size: var(--cymru-font-size-md);
+  font-weight: var(--cymru-font-weight-semibold);
+  line-height: var(--cymru-line-height-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cy-action-link__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: var(--cymru-color-success);
+  color: var(--cymru-color-text-inverse);
+  transition: transform 150ms ease;
+}
+
+.cy-action-link__text {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+}
+
+.cy-action-link:hover {
+  color: var(--cymru-color-link-hover);
+}
+
+.cy-action-link:hover .cy-action-link__text {
+  text-decoration-thickness: 2px;
+}
+
+.cy-action-link:hover .cy-action-link__icon {
+  transform: translateX(2px);
+}
+
+.cy-action-link:focus-visible {
+  outline: var(--cymru-border-width-focus) solid var(--cymru-color-focus-outline);
+  outline-offset: 2px;
+  background-color: var(--cymru-color-focus);
+  color: var(--cymru-color-focus-text);
+}
+
+.cy-action-link:focus-visible .cy-action-link__text {
+  text-decoration: none;
+}
+
+[data-theme="dark"] .cy-action-link__icon {
+  background-color: var(--cymru-color-success);
+  color: var(--cymru-color-surface);
+}
+
+[data-theme="high-contrast"] .cy-action-link__icon {
+  background-color: var(--cymru-color-success);
+  color: var(--cymru-color-text-inverse);
+}

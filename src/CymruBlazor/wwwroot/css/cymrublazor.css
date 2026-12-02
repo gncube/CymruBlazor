@@ -63,6 +63,8 @@
 @import "components/accordion.css" layer(components);
 @import "components/details.css" layer(components);
 @import "components/callouts.css" layer(components);
+@import "components/confirmation-panel.css" layer(components);
+@import "components/task-list.css" layer(components);
 @import "components/badges.css" layer(components);
 @import "components/code-block.css" layer(components);
 @import "components/tabs.css" layer(components);

@@ -1,0 +1,117 @@
+@layer components;
+
+/*
+ * CymruBlazor Content - CyConfirmationPanel
+ *
+ * NHS / GOV.UK confirmation panel pattern for completed transactions.
+ * Provides accessible styling and contrast across light, dark, and high-contrast modes.
+ */
+
+.cy-confirmation-panel {
+  display: block;
+  font-family: var(--cymru-font-family-base);
+  text-align: center;
+  padding: var(--cymru-space-8) var(--cymru-space-6);
+  margin-bottom: var(--cymru-space-6);
+  border-radius: var(--cymru-radius-sm);
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.cy-confirmation-panel--success {
+  background-color: var(--cymru-color-success);
+  color: var(--cymru-color-text-inverse);
+}
+
+.cy-confirmation-panel--primary {
+  background-color: var(--cymru-color-primary);
+  color: var(--cymru-color-primary-text);
+}
+
+.cy-confirmation-panel--info {
+  background-color: var(--cymru-color-info-background);
+  color: var(--cymru-color-text);
+  border: var(--cymru-border-width-medium) solid var(--cymru-color-info);
+}
+
+.cy-confirmation-panel--warning {
+  background-color: var(--cymru-color-warning-background);
+  color: var(--cymru-color-text);
+  border: var(--cymru-border-width-medium) solid var(--cymru-color-warning);
+}
+
+.cy-confirmation-panel--danger {
+  background-color: var(--cymru-color-danger);
+  color: var(--cymru-color-text-inverse);
+}
+
+.cy-confirmation-panel__title {
+  margin: 0;
+  font-size: var(--cymru-font-size-heading-1, 2rem);
+  font-weight: var(--cymru-font-weight-bold, 700);
+  line-height: 1.2;
+  color: inherit;
+}
+
+.cy-confirmation-panel__body {
+  margin-top: var(--cymru-space-4);
+  font-size: var(--cymru-font-size-lg, 1.125rem);
+  line-height: var(--cymru-line-height-body);
+  color: inherit;
+}
+
+.cy-confirmation-panel__body > :first-child {
+  margin-top: 0;
+}
+
+.cy-confirmation-panel__body > :last-child {
+  margin-bottom: 0;
+}
+
+.cy-confirmation-panel__reference {
+  margin: 0 0 var(--cymru-space-3);
+}
+
+.cy-confirmation-panel__reference-value {
+  display: inline-block;
+  margin-top: var(--cymru-space-1);
+  font-size: var(--cymru-font-size-heading-3, 1.5rem);
+  font-weight: var(--cymru-font-weight-bold, 700);
+  letter-spacing: 0.03em;
+}
+
+/* Dark theme adjustments for solid semantic panels */
+[data-theme="dark"] .cy-confirmation-panel--success {
+  background-color: var(--cymru-color-success-background);
+  color: var(--cymru-color-text);
+  border: var(--cymru-border-width-medium) solid var(--cymru-color-success);
+}
+
+[data-theme="dark"] .cy-confirmation-panel--danger {
+  background-color: var(--cymru-color-danger-background);
+  color: var(--cymru-color-text);
+  border: var(--cymru-border-width-medium) solid var(--cymru-color-danger);
+}
+
+/* High contrast theme adjustments */
+[data-theme="high-contrast"] .cy-confirmation-panel {
+  background-color: var(--cymru-color-surface);
+  color: var(--cymru-color-text);
+  border: 4px solid var(--cymru-color-success);
+}
+
+[data-theme="high-contrast"] .cy-confirmation-panel--primary {
+  border-color: var(--cymru-color-primary);
+}
+
+[data-theme="high-contrast"] .cy-confirmation-panel--info {
+  border-color: var(--cymru-color-info);
+}
+
+[data-theme="high-contrast"] .cy-confirmation-panel--warning {
+  border-color: var(--cymru-color-warning);
+}
+
+[data-theme="high-contrast"] .cy-confirmation-panel--danger {
+  border-color: var(--cymru-color-danger);
+}

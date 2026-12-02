@@ -1,0 +1,134 @@
+@layer components;
+
+/*
+ * CymruBlazor Content - CyTaskList
+ *
+ * NHS / GOV.UK task list pattern for multi-step services and clinical workflows.
+ */
+
+.cy-task-list {
+  font-family: var(--cymru-font-family-base);
+  font-size: var(--cymru-font-size-md);
+  line-height: var(--cymru-line-height-body);
+  margin: 0 0 var(--cymru-space-6);
+  padding: 0;
+  list-style: none;
+  border-top: var(--cymru-border-width-thin) solid var(--cymru-color-border);
+  color: var(--cymru-color-text);
+}
+
+.cy-task-list--numbered {
+  counter-reset: cy-task-counter;
+}
+
+.cy-task-list--numbered .cy-task-list__item {
+  counter-increment: cy-task-counter;
+}
+
+.cy-task-list--numbered .cy-task-list__name-and-hint::before {
+  content: counter(cy-task-counter) ". ";
+  font-weight: var(--cymru-font-weight-semibold);
+  margin-inline-end: var(--cymru-space-1);
+}
+
+.cy-task-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--cymru-space-3);
+  padding: var(--cymru-space-3) 0;
+  border-bottom: var(--cymru-border-width-thin) solid var(--cymru-color-border);
+}
+
+.cy-task-list__item--with-link:hover {
+  background-color: var(--cymru-color-surface-hover);
+}
+
+.cy-task-list__name-and-hint {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.cy-task-list__link {
+  color: var(--cymru-color-link);
+  font-weight: var(--cymru-font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+}
+
+.cy-task-list__link:hover {
+  color: var(--cymru-color-link-hover);
+  text-decoration-thickness: 2px;
+}
+
+.cy-task-list__link:focus-visible {
+  outline: var(--cymru-border-width-focus) solid var(--cymru-color-focus-outline);
+  outline-offset: 2px;
+  background-color: var(--cymru-color-focus);
+  color: var(--cymru-color-focus-text);
+  text-decoration: none;
+}
+
+.cy-task-list__button {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cy-task-list__name {
+  font-weight: var(--cymru-font-weight-regular);
+  color: var(--cymru-color-text);
+}
+
+.cy-task-list__hint {
+  margin-top: var(--cymru-space-1);
+  font-size: var(--cymru-font-size-sm);
+  color: var(--cymru-color-text-muted);
+}
+
+.cy-task-list__status {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: var(--cymru-space-1) var(--cymru-space-3);
+  border-radius: var(--cymru-radius-sm);
+  font-size: var(--cymru-font-size-sm);
+  font-weight: var(--cymru-font-weight-semibold);
+  line-height: 1.25;
+}
+
+.cy-task-list__status--completed {
+  padding-inline: 0;
+  color: var(--cymru-color-text);
+  font-weight: var(--cymru-font-weight-regular);
+}
+
+.cy-task-list__status--cannot-start {
+  padding-inline: 0;
+  color: var(--cymru-color-text-muted);
+  font-weight: var(--cymru-font-weight-regular);
+}
+
+.cy-task-list__status--not-started {
+  background-color: var(--cymru-color-info-background);
+  color: var(--cymru-color-info-text);
+  border: var(--cymru-border-width-thin) solid var(--cymru-color-info-border);
+}
+
+.cy-task-list__status--in-progress {
+  background-color: var(--cymru-color-warning-background);
+  color: var(--cymru-color-warning-text);
+  border: var(--cymru-border-width-thin) solid var(--cymru-color-warning-border);
+}
+
+.cy-task-list__status--error {
+  background-color: var(--cymru-color-danger-background);
+  color: var(--cymru-color-danger-text);
+  border: var(--cymru-border-width-thin) solid var(--cymru-color-danger-border);
+}
