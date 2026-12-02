@@ -80,9 +80,11 @@ public partial class CyDataTable<TItem> : CyComponentBase, IDisposable
     private IReadOnlyList<TItem>? _seenExpanded;
     private string? _seenSearchQuery;
     private IReadOnlyDictionary<string, string>? _seenFilters;
+    private IReadOnlyList<string>? _seenVisibleColumns;
 
-    // Working state for filters, search and selection
+    // Working state for filters, search, selection, and column visibility
     private readonly Dictionary<string, string> _filters = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _hiddenColumns = new(StringComparer.Ordinal);
     private string? _searchQuery;
     private object? _lastSelectedKey;
     private System.Threading.Timer? _debounceTimer;
@@ -287,6 +289,26 @@ public partial class CyDataTable<TItem> : CyComponentBase, IDisposable
     [Parameter]
     public bool Responsive { get; set; } = false;
 
+    /// <summary>When <see langword="true"/>, renders a column chooser popover above the table to toggle column visibility.</summary>
+    [Parameter]
+    public bool ShowColumnChooser { get; set; }
+
+    /// <summary>Keys of currently visible columns. Two-way bindable (<c>@bind-VisibleColumns</c>).</summary>
+    [Parameter]
+    public IReadOnlyList<string>? VisibleColumns { get; set; }
+
+    /// <summary>Raised when the visible columns change.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlyList<string>> VisibleColumnsChanged { get; set; }
+
+    /// <summary>Raised when the user toggles column visibility.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlyList<string>> OnVisibleColumnsChanged { get; set; }
+
+    /// <summary>Declarative per-row actions rendered as a <c>CyDropdownMenu</c> in the actions column.</summary>
+    [Parameter]
+    public Func<TItem, IReadOnlyList<CyDataRowAction<TItem>>>? RowActionItems { get; set; }
+
     /// <inheritdoc />
     protected override string BaseCssClass => "cy-data-table";
 
@@ -313,11 +335,16 @@ public partial class CyDataTable<TItem> : CyComponentBase, IDisposable
             .Order()
             .Select(size => new CyOption<int>(size, size.ToString(CultureInfo.CurrentCulture)));
 
+    private bool HasRowActions => RowActions is not null || RowActionItems is not null;
+
+    private List<CyDataColumn<TItem>> VisibleColumnList =>
+        Columns.Where(IsColumnVisible).ToList();
+
     private int ColumnSpan =>
-        Columns.Count
+        VisibleColumnList.Count
         + (SelectionMode != CyDataSelectionMode.None ? 1 : 0)
         + (DetailTemplate is not null ? 1 : 0)
-        + (RowActions is not null ? 1 : 0);
+        + (HasRowActions ? 1 : 0);
 
     private bool AnyPageSelected => _view.Count > 0 && _view.Any(IsSelected);
 
@@ -329,7 +356,7 @@ public partial class CyDataTable<TItem> : CyComponentBase, IDisposable
         ? EffectiveText.SelectAllIndeterminate
         : (AllPageSelected ? EffectiveText.ClearPageRows : EffectiveText.SelectAllRows);
 
-    private bool HasColumnFilters => EnableFiltering || Columns.Any(c => c.Filterable || c.FilterTemplate is not null);
+    private bool HasColumnFilters => EnableFiltering || VisibleColumnList.Any(c => c.Filterable || c.FilterTemplate is not null);
 
     private bool HasActiveFilters => _filters.Count > 0 || !string.IsNullOrWhiteSpace(_searchQuery);
 
@@ -491,6 +518,31 @@ public partial class CyDataTable<TItem> : CyComponentBase, IDisposable
             }
         }
 
+        if (VisibleColumns is not null && !ReferenceEquals(VisibleColumns, _seenVisibleColumns))
+        {
+            _seenVisibleColumns = VisibleColumns;
+            var visibleSet = new HashSet<string>(VisibleColumns, StringComparer.Ordinal);
+            _hiddenColumns.Clear();
+            foreach (var col in Columns)
+            {
+                if (col.Hideable && !visibleSet.Contains(col.EffectiveKey))
+                {
+                    _hiddenColumns.Add(col.EffectiveKey);
+                }
+            }
+        }
+        else if (!_paramsSeen && VisibleColumns is null)
+        {
+            _hiddenColumns.Clear();
+            foreach (var col in Columns)
+            {
+                if (col.Hideable && !col.Visible)
+                {
+                    _hiddenColumns.Add(col.EffectiveKey);
+                }
+            }
+        }
+
         _paramsSeen = true;
 
         if (SelectedItems is not null && !ReferenceEquals(SelectedItems, _seenSelected))
@@ -517,7 +569,7 @@ public partial class CyDataTable<TItem> : CyComponentBase, IDisposable
     }
 
     private CyDataColumn<TItem>? SortColumn =>
-        _sortKey is null ? null : Columns.FirstOrDefault(column => column.Sortable && column.Key == _sortKey);
+        _sortKey is null ? null : Columns.FirstOrDefault(column => column.Sortable && (string.IsNullOrWhiteSpace(column.SortKey) ? column.Header : column.SortKey) == _sortKey);
 
     private void Recompute()
     {
@@ -736,7 +788,7 @@ public partial class CyDataTable<TItem> : CyComponentBase, IDisposable
     // ---- sorting
 
     private string? AriaSort(CyDataColumn<TItem> column) =>
-        _sortKey is not null && column.Sortable && column.Key == _sortKey
+        _sortKey is not null && column.Sortable && (string.IsNullOrWhiteSpace(column.SortKey) ? column.Header : column.SortKey) == _sortKey
             ? (_sortDescending ? "descending" : "ascending")
             : null;
 
@@ -749,7 +801,7 @@ public partial class CyDataTable<TItem> : CyComponentBase, IDisposable
 
     private async Task SortAsync(CyDataColumn<TItem> column)
     {
-        var key = column.Key;
+        var key = string.IsNullOrWhiteSpace(column.SortKey) ? column.Header : column.SortKey;
 
         if (_sortKey == key)
         {
@@ -1316,6 +1368,81 @@ public partial class CyDataTable<TItem> : CyComponentBase, IDisposable
 
         return $"{Id}-expand-{SanitizeId(key)}";
     }
+
+    private bool IsColumnVisible(CyDataColumn<TItem> column) =>
+        !column.Hideable || !_hiddenColumns.Contains(column.EffectiveKey);
+
+    private bool IsColumnToggleDisabled(CyDataColumn<TItem> column)
+    {
+        if (!column.Hideable)
+        {
+            return true;
+        }
+
+        // Prevent hiding the last remaining visible column.
+        return IsColumnVisible(column) && VisibleColumnList.Count <= 1;
+    }
+
+    private async Task ToggleColumnVisibilityAsync(CyDataColumn<TItem> column, bool visible)
+    {
+        if (!column.Hideable)
+        {
+            return;
+        }
+
+        if (visible)
+        {
+            _hiddenColumns.Remove(column.EffectiveKey);
+        }
+        else
+        {
+            if (VisibleColumnList.Count <= 1 && IsColumnVisible(column))
+            {
+                return;
+            }
+
+            _hiddenColumns.Add(column.EffectiveKey);
+        }
+
+        await NotifyVisibleColumnsChangedAsync();
+    }
+
+    private async Task ShowAllColumnsAsync()
+    {
+        if (_hiddenColumns.Count == 0)
+        {
+            return;
+        }
+
+        _hiddenColumns.Clear();
+        await NotifyVisibleColumnsChangedAsync();
+    }
+
+    private async Task NotifyVisibleColumnsChangedAsync()
+    {
+        var visibleKeys = VisibleColumnList.Select(c => c.EffectiveKey).ToList();
+        _seenVisibleColumns = visibleKeys;
+        _status = Format(EffectiveText.ColumnsUpdated, visibleKeys.Count, Columns.Count);
+
+        if (VisibleColumnsChanged.HasDelegate)
+        {
+            await VisibleColumnsChanged.InvokeAsync(visibleKeys);
+        }
+
+        if (OnVisibleColumnsChanged.HasDelegate)
+        {
+            await OnVisibleColumnsChanged.InvokeAsync(visibleKeys);
+        }
+    }
+
+    private string RowActionsMenuLabel(TItem item)
+    {
+        var rowLabel = RowLabel?.Invoke(item) ?? item?.ToString() ?? string.Empty;
+        return Format(EffectiveText.RowActionsLabel, rowLabel);
+    }
+
+    private static Task InvokeRowActionAsync(CyDataRowAction<TItem> action, TItem item) =>
+        action.OnClick is null ? Task.CompletedTask : action.OnClick(item);
 
     private static string SanitizeId(string value) =>
         System.Text.RegularExpressions.Regex.Replace(value, @"[^a-zA-Z0-9_\-]", "-");

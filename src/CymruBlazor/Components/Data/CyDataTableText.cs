@@ -99,4 +99,19 @@ public sealed record CyDataTableText
 
     /// <summary>Action to clear all filters.</summary>
     public string ClearAllFilters { get; init; } = "Clear filters";
+
+    /// <summary>Label of the column chooser trigger button.</summary>
+    public string ColumnChooserLabel { get; init; } = "Columns";
+
+    /// <summary>Heading inside the column chooser popover.</summary>
+    public string ColumnChooserTitle { get; init; } = "Visible columns";
+
+    /// <summary>Button label to restore all hidden columns.</summary>
+    public string ShowAllColumns { get; init; } = "Show all";
+
+    /// <summary>Announcement when column visibility changes. {0} visible count, {1} total count.</summary>
+    public string ColumnsUpdated { get; init; } = "{0} of {1} columns visible.";
+
+    /// <summary>Accessible name of a row's actions dropdown menu button. {0} the row's label.</summary>
+    public string RowActionsLabel { get; init; } = "Actions for {0}";
 }

@@ -156,7 +156,38 @@ public sealed class CyDataColumn<TItem>
     /// <summary>Custom filter UI template.</summary>
     public RenderFragment<CyColumnFilterContext>? FilterTemplate { get; init; }
 
-    internal string EffectiveFilterKey => string.IsNullOrWhiteSpace(FilterKey) ? Key : FilterKey;
+    /// <summary>Optional stable column identifier used by <c>VisibleColumns</c>. Defaults to <see cref="SortKey"/> or <see cref="Header"/>.</summary>
+    public string? Key { get; init; }
 
-    internal string Key => string.IsNullOrWhiteSpace(SortKey) ? Header : SortKey;
+    /// <summary>Whether this column is initially visible when <c>VisibleColumns</c> is not specified. Defaults to <see langword="true"/>.</summary>
+    public bool Visible { get; init; } = true;
+
+    /// <summary>Whether the user can hide this column in the column chooser. Defaults to <see langword="true"/>.</summary>
+    public bool Hideable { get; init; } = true;
+
+    internal string EffectiveFilterKey => string.IsNullOrWhiteSpace(FilterKey) ? EffectiveKey : FilterKey;
+
+    internal string EffectiveKey => !string.IsNullOrWhiteSpace(Key)
+        ? Key
+        : (string.IsNullOrWhiteSpace(SortKey) ? Header : SortKey);
 }
+
+/// <summary>
+/// Declarative row action rendered inside a <see cref="CyDataTable{TItem}"/> row's dropdown menu.
+/// </summary>
+/// <typeparam name="TItem">The row type.</typeparam>
+/// <param name="Text">Visible action label.</param>
+/// <param name="Icon">Optional leading icon name.</param>
+/// <param name="Href">Optional navigation URL.</param>
+/// <param name="Disabled">Whether the action is disabled.</param>
+/// <param name="Destructive">Whether the action is destructive (danger colour).</param>
+/// <param name="OnClick">Callback invoked with the row item when activated.</param>
+/// <param name="Description">Optional secondary description text.</param>
+public sealed record CyDataRowAction<TItem>(
+    string Text,
+    string? Icon = null,
+    string? Href = null,
+    bool Disabled = false,
+    bool Destructive = false,
+    Func<TItem, Task>? OnClick = null,
+    string? Description = null);

@@ -1,0 +1,109 @@
+@page "/forms/date-picker"
+@namespace CymruBlazor.Demo.Pages.Components.Forms
+@using CymruBlazor.Demo.SharedComponents
+
+<CyPageHeader Title="CyDatePicker" Subtitle="Calendar date picker for clinical scheduling, appointments, and date filters.">
+    <Breadcrumb>
+        <CyBreadcrumb>
+            <CyBreadcrumbItem Text="Forms" Href="/forms" />
+            <CyBreadcrumbItem Text="CyDatePicker" />
+        </CyBreadcrumb>
+    </Breadcrumb>
+</CyPageHeader>
+
+<div class="cb-tabs" role="tablist" aria-label="@Strings.Nav.ComponentDocumentationTabs">
+    <button type="button" role="tab" id="tab-examples" aria-controls="@(_activeTab == Tab.Examples ? "panel-examples" : null)" aria-selected="@(_activeTab == Tab.Examples)" class="cb-tab-btn @(_activeTab == Tab.Examples ? "active" : "")" @onclick="() => _activeTab = Tab.Examples">@Strings.Nav.Examples</button>
+    <button type="button" role="tab" id="tab-api" aria-controls="@(_activeTab == Tab.Api ? "panel-api" : null)" aria-selected="@(_activeTab == Tab.Api)" class="cb-tab-btn @(_activeTab == Tab.Api ? "active" : "")" @onclick="() => _activeTab = Tab.Api">@Strings.Nav.Api</button>
+    <button type="button" role="tab" id="tab-accessibility" aria-controls="@(_activeTab == Tab.Accessibility ? "panel-accessibility" : null)" aria-selected="@(_activeTab == Tab.Accessibility)" class="cb-tab-btn @(_activeTab == Tab.Accessibility ? "active" : "")" @onclick="() => _activeTab = Tab.Accessibility">@Strings.Nav.Accessibility</button>
+</div>
+
+@if (_activeTab == Tab.Examples)
+{
+    <div role="tabpanel" id="panel-examples" aria-labelledby="tab-examples" tabindex="0">
+        <span class="cb-panel-caption">Preview</span>
+        <div class="cb-workbench-preview" style="justify-content: flex-start; align-items: flex-start; flex-direction: column; gap: var(--cymru-space-4);">
+            <h2 style="margin: 0; font-size: 1.125rem;">1. Appointment Date Picker</h2>
+            <CyDatePicker Label="Appointment date"
+                          HintText="Enter DD/MM/YYYY or choose from the calendar"
+                          Clearable="true"
+                          @bind-Value="_appointmentDate" />
+
+            <p style="margin: 0; color: var(--cymru-color-text-muted);">
+                Selected: @(_appointmentDate?.ToString("dd MMMM yyyy") ?? "None")
+            </p>
+
+            <h2 style="margin: 0; font-size: 1.125rem;">2. Welsh Localisation (Cymraeg)</h2>
+            <CyDatePicker Label="Dyddiad apwyntiad"
+                          HintText="Rhowch DD/MM/BBBB neu dewiswch o'r calendr"
+                          Text="_welshText"
+                          @bind-Value="_welshDate" />
+        </div>
+
+        <div class="cb-playground-panel" style="padding:0; background:none; border:none;">
+            <span class="cb-panel-caption">Code</span>
+            <CyCodeBlock Code="@GeneratedCode" Language="razor" />
+        </div>
+    </div>
+}
+else if (_activeTab == Tab.Api)
+{
+    <div role="tabpanel" id="panel-api" aria-labelledby="tab-api" tabindex="0">
+        <DemoApiTable Parameters="_apiDocs" />
+    </div>
+}
+else
+{
+    <div role="tabpanel" id="panel-accessibility" aria-labelledby="tab-accessibility" tabindex="0">
+        <DemoAccessibilityChecklist Items="_a11yItems" />
+    </div>
+}
+
+@code {
+    private enum Tab { Examples, Api, Accessibility }
+    private Tab _activeTab = Tab.Examples;
+    private DateOnly? _appointmentDate = DateOnly.FromDateTime(DateTime.Today);
+    private DateOnly? _welshDate;
+
+    private readonly CyDatePickerText _welshText = new()
+    {
+        OpenCalendar = "Dewis dyddiad",
+        ClearDate = "Clirio dyddiad",
+        PreviousMonth = "Mis blaenorol",
+        NextMonth = "Mis nesaf",
+        Today = "Heddiw",
+        Close = "Cau",
+        InvalidDateError = "Rhowch ddyddiad dilys.",
+        MonthNames =
+        [
+            "Ionawr", "Chwefror", "Mawrth", "Ebrill", "Mai", "Mehefin",
+            "Gorffennaf", "Awst", "Medi", "Hydref", "Tachwedd", "Rhagfyr"
+        ],
+        ShortDayNames = ["Sul", "Llun", "Maw", "Mer", "Iau", "Gwe", "Sad"],
+        FullDayNames = ["Dydd Sul", "Dydd Llun", "Dydd Mawrth", "Dydd Mercher", "Dydd Iau", "Dydd Gwener", "Dydd Sadwrn"]
+    };
+
+    private string GeneratedCode => """
+        <CyDatePicker Label="Appointment date"
+                      HintText="Enter DD/MM/YYYY or choose from the calendar"
+                      Clearable="true"
+                      @bind-Value="_appointmentDate" />
+        """;
+
+    private readonly IReadOnlyList<DemoApiTable.ApiParameterDoc> _apiDocs =
+    [
+        new("CyDatePicker.Label", "string", "\"\"", "Required visible label for the date input."),
+        new("CyDatePicker.Value", "DateOnly?", "null", "Two-way bindable selected date."),
+        new("CyDatePicker.Min", "DateOnly?", "null", "Minimum selectable date (inclusive)."),
+        new("CyDatePicker.Max", "DateOnly?", "null", "Maximum selectable date (inclusive)."),
+        new("CyDatePicker.IsDateDisabled", "Func<DateOnly, bool>?", "null", "Predicate to disable specific dates."),
+        new("CyDatePicker.Clearable", "bool", "false", "Shows a clear button when a date is selected."),
+        new("CyDatePicker.Text", "CyDatePickerText?", "null", "Localisable labels, month/day names, and validation messages.")
+    ];
+
+    private readonly IReadOnlyList<DemoAccessibilityChecklist.AccessibilityCriterion> _a11yItems =
+    [
+        new("Label & description", "Input is labelled via <label for> and linked to HintText and errors via aria-describedby."),
+        new("Calendar grid", "Uses role=\"dialog\" and role=\"grid\" with Arrow, Home/End, PageUp/PageDown, Enter, and Escape support."),
+        new("Day labels", "Each day button has a full spoken aria-label (e.g. \"Wednesday 2 December 2026\") and aria-selected / aria-current.")
+    ];
+}
