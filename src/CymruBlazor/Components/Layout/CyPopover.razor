@@ -1,0 +1,76 @@
+@inherits CyLayoutComponentBase
+@using CymruBlazor.Components.Content
+@using CymruBlazor.Enums
+
+<div id="@Id"
+     @ref="_root"
+     class="@CssClass"
+     style="@CssStyle"
+     @attributes="AdditionalAttributes">
+
+    <button @ref="_trigger"
+            id="@TriggerId"
+            type="button"
+            class="@TriggerCssClass"
+            aria-haspopup="dialog"
+            aria-expanded="@(_open ? "true" : "false")"
+            aria-controls="@(_open ? PanelId : null)"
+            aria-label="@TriggerAriaLabel"
+            disabled="@Disabled"
+            @onclick="ToggleAsync"
+            @onkeydown="HandleTriggerKeyDownAsync">
+
+        @if (TriggerContent is not null)
+        {
+            @TriggerContent
+        }
+        else
+        {
+            @if (!string.IsNullOrWhiteSpace(TriggerIcon))
+            {
+                <CyIcon Name="@TriggerIcon" Size="18" />
+            }
+
+            @if (HasVisibleTriggerText)
+            {
+                <span class="cy-popover__trigger-text">@TriggerText</span>
+            }
+        }
+    </button>
+
+    @if (_open)
+    {
+        <div id="@PanelId"
+             class="@PanelCssClass"
+             role="dialog"
+             aria-modal="false"
+             aria-labelledby="@PanelLabelledBy"
+             @onkeydown="HandlePanelKeyDownAsync">
+
+            @if (!string.IsNullOrWhiteSpace(Title) || ShowCloseButton)
+            {
+                <div class="cy-popover__header">
+                    @if (!string.IsNullOrWhiteSpace(Title))
+                    {
+                        <div id="@TitleId" class="cy-popover__title">@Title</div>
+                    }
+
+                    @if (ShowCloseButton)
+                    {
+                        <button type="button"
+                                class="cy-popover__close"
+                                aria-label="@EffectiveText.Close"
+                                @onclick="CloseFromButtonAsync">
+                            <CyIcon Name="close" Size="16" />
+                        </button>
+                    }
+                </div>
+            }
+
+            <div class="cy-popover__body">
+                @ChildContent
+            </div>
+        </div>
+    }
+
+</div>

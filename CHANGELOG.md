@@ -8,6 +8,23 @@ see `CONTRIBUTING.md` for the release process.
 Full detail for every release is also available as auto-generated
 [GitHub Releases](https://github.com/gncube/CymruBlazor/releases).
 
+## [2.5.0] - 2026-12-02
+
+Minor release introducing `CyPopover`, `CyDropdownMenu`, `CyDataTable` column chooser and declarative row actions, and `CyDatePicker`.
+
+### Added
+
+- **`CyPopover`** (`Layout`):
+  - Interactive, non-modal disclosure overlay anchored to a trigger button with `CyPopoverPlacement` (`BottomStart`, `BottomEnd`, `TopStart`, `TopEnd`), optional `Title`, `ShowCloseButton`, `CloseOnOutsideClick`, `Escape` dismissal, and `CyPopoverText` localisation.
+- **`CyDropdownMenu`** (`Layout`):
+  - WAI-ARIA menu button with `CyDropdownMenuItem` (buttons, links, icons, descriptions, disabled, and destructive actions), `CyDropdownMenuLabel`, and `CyDropdownMenuDivider`, with roving `tabindex` keyboard navigation.
+- **`CyDataTable<TItem>` Column Chooser & Row Actions** (`Data`):
+  - Opt-in column visibility chooser (`ShowColumnChooser`, `@bind-VisibleColumns`, `OnVisibleColumnsChanged`, `CyDataColumn.Key`, `CyDataColumn.Visible`, `CyDataColumn.Hideable`) powered by `CyPopover`, preventing hiding the last remaining visible column and announcing changes via the live region.
+  - Declarative `RowActionItems` (`CyDataRowAction<TItem>`) rendering a `CyDropdownMenu` per row.
+  - Added `CyDataTableText` phrases: `ColumnChooserLabel`, `ColumnChooserTitle`, `ShowAllColumns`, `ColumnsUpdated`, `RowActionsLabel`.
+- **`CyDatePicker`** (`Forms`):
+  - Calendar date picker (`CyFormFieldComponentBase<DateOnly?>`) combining a formatted text input with a popup calendar grid (`role="dialog"`, `role="grid"`), supporting `Min`/`Max`, `IsDateDisabled`, `Clearable`, `ShowTodayButton`, full keyboard grid navigation, and Welsh localisation via `CyDatePickerText`.
+
 ## [2.3.1] - 2026-10-27
 
 Patch release addressing regressions in `CyDataTable` responsive layout and `CyUserNav` authentication lifecycle, simplifying user navigation accessibility semantics, and establishing package validation against the 2.3.0 baseline.

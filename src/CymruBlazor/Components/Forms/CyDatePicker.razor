@@ -1,0 +1,151 @@
+@inherits CyFormFieldComponentBase<DateOnly?>
+@using CymruBlazor.Components.Content
+
+<div class="@BuildFieldCssClass("cy-field cy-date-picker")" @ref="_root">
+
+    @RenderFieldLabel()
+
+    @RenderFieldHint()
+
+    <div class="cy-date-picker__control">
+        <input @attributes="AdditionalAttributes"
+               @ref="_input"
+               id="@FieldId"
+               type="text"
+               inputmode="numeric"
+               class="cy-textbox cy-date-picker__input"
+               placeholder="@EffectivePlaceholder"
+               value="@_inputText"
+               aria-required="@(Required ? "true" : "false")"
+               aria-invalid="@(HasValidationError ? "true" : "false")"
+               aria-describedby="@ComputedAriaDescribedBy"
+               disabled="@Disabled"
+               @onchange="HandleInputChangeAsync" />
+
+        @if (Clearable && CurrentValue.HasValue && !Disabled)
+        {
+            <button type="button"
+                    class="cy-date-picker__clear"
+                    aria-label="@EffectiveText.ClearDate"
+                    @onclick="ClearAsync">
+                <CyIcon Name="close" Size="16" />
+            </button>
+        }
+
+        <button @ref="_toggle"
+                type="button"
+                class="cy-date-picker__toggle"
+                aria-haspopup="dialog"
+                aria-expanded="@(_open ? "true" : "false")"
+                aria-controls="@(_open ? CalendarId : null)"
+                aria-label="@EffectiveText.OpenCalendar"
+                disabled="@Disabled"
+                @onclick="ToggleCalendarAsync">
+            <CyIcon Name="calendar-days" Size="20" />
+        </button>
+
+        @if (_open)
+        {
+            <div id="@CalendarId"
+                 class="cy-date-picker__calendar"
+                 role="dialog"
+                 aria-modal="false"
+                 aria-labelledby="@MonthHeadingId"
+                 @onkeydown="HandleCalendarKeyDownAsync">
+
+                <div class="cy-date-picker__header">
+                    <button type="button"
+                            class="cy-date-picker__nav cy-date-picker__nav--prev"
+                            aria-label="@EffectiveText.PreviousMonth"
+                            @onclick="PreviousMonth">
+                        <CyIcon Name="chevron-left" Size="18" />
+                    </button>
+
+                    <div id="@MonthHeadingId" class="cy-date-picker__month-label" aria-live="polite">
+                        @MonthYearLabel
+                    </div>
+
+                    <button type="button"
+                            class="cy-date-picker__nav cy-date-picker__nav--next"
+                            aria-label="@EffectiveText.NextMonth"
+                            @onclick="NextMonth">
+                        <CyIcon Name="chevron-right" Size="18" />
+                    </button>
+                </div>
+
+                <table class="cy-date-picker__grid"
+                       role="grid"
+                       aria-labelledby="@MonthHeadingId"
+                       @onkeydown="HandleGridKeyDownAsync">
+                    <thead>
+                        <tr role="row">
+                            @foreach (var dow in OrderedDaysOfWeek)
+                            {
+                                var dayIdx = (int)dow;
+                                <th scope="col"
+                                    role="columnheader"
+                                    class="cy-date-picker__weekday"
+                                    abbr="@EffectiveText.FullDayNames[dayIdx]">
+                                    @EffectiveText.ShortDayNames[dayIdx]
+                                </th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var week in BuildCalendarWeeks())
+                        {
+                            <tr role="row">
+                                @foreach (var day in week)
+                                {
+                                    var d = day;
+                                    var isOutside = d.Month != _displayMonth.Month;
+                                    var isSelected = CurrentValue.HasValue && CurrentValue.Value == d;
+                                    var isToday = d == DateOnly.FromDateTime(DateTime.Today);
+                                    var isFocused = d == _focusedDate;
+                                    var isDisabled = IsDayDisabled(d);
+
+                                    <td role="gridcell"
+                                        class="cy-date-picker__cell"
+                                        aria-selected="@(isSelected ? "true" : "false")">
+                                        <button type="button"
+                                                class="@DayCssClass(isOutside, isSelected, isToday)"
+                                                tabindex="@(isFocused ? 0 : -1)"
+                                                disabled="@isDisabled"
+                                                aria-disabled="@(isDisabled ? "true" : null)"
+                                                aria-current="@(isToday ? "date" : null)"
+                                                aria-label="@FormatDayAriaLabel(d)"
+                                                @onclick="() => SelectDateAsync(d)">
+                                            @d.Day
+                                        </button>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div class="cy-date-picker__footer">
+                    @if (ShowTodayButton)
+                    {
+                        var today = DateOnly.FromDateTime(DateTime.Today);
+                        <button type="button"
+                                class="cy-date-picker__action"
+                                disabled="@IsDayDisabled(today)"
+                                @onclick="SelectTodayAsync">
+                            @EffectiveText.Today
+                        </button>
+                    }
+
+                    <button type="button"
+                            class="cy-date-picker__action cy-date-picker__action--close"
+                            @onclick="CloseFromButtonAsync">
+                        @EffectiveText.Close
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    @RenderFieldError()
+
+</div>

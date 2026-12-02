@@ -92,6 +92,9 @@
 @import "components/file-upload.css" layer(components);
 @import "components/data-table.css" layer(components);
 @import "components/timeline.css" layer(components);
+@import "components/popover.css" layer(components);
+@import "components/dropdown-menu.css" layer(components);
+@import "components/date-picker.css" layer(components);
 
 /* ==========================================================================
    Utilities

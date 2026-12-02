@@ -1,0 +1,141 @@
+@layer components;
+
+/*
+ * CymruBlazor Popover - CyPopover
+ *
+ * Interactive, non-modal disclosure overlay anchored to a trigger button.
+ * Semantic tokens only, so light, dark, and high-contrast themes follow automatically.
+ */
+
+.cy-popover {
+  position: relative;
+  display: inline-block;
+}
+
+.cy-popover__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cymru-space-2);
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: var(--cymru-space-2) var(--cymru-space-3);
+  border: var(--cymru-border-width-control) solid var(--cymru-color-border-strong);
+  border-radius: var(--cymru-radius-control);
+  background-color: var(--cymru-color-surface);
+  color: var(--cymru-color-text);
+  font: inherit;
+  font-weight: var(--cymru-font-weight-semibold);
+  cursor: pointer;
+}
+
+.cy-popover__trigger--icon-only {
+  padding: 0;
+  color: var(--cymru-color-text-secondary);
+}
+
+.cy-popover__trigger:hover:not(:disabled),
+.cy-popover__trigger[aria-expanded="true"] {
+  background-color: var(--cymru-color-surface-hover);
+  color: var(--cymru-color-text);
+}
+
+.cy-popover__trigger:focus-visible {
+  outline: var(--cymru-focus-ring-width) solid var(--cymru-focus-ring-color);
+  outline-offset: var(--cymru-focus-ring-offset);
+}
+
+.cy-popover__trigger:disabled {
+  background-color: var(--cymru-color-disabled-background);
+  color: var(--cymru-color-disabled-text);
+  border-color: var(--cymru-color-border);
+  cursor: not-allowed;
+}
+
+.cy-popover__panel {
+  position: absolute;
+  z-index: var(--cymru-z-popover);
+  min-inline-size: 15rem;
+  max-inline-size: min(24rem, calc(100vw - var(--cymru-space-4)));
+  padding: var(--cymru-space-3);
+  border: var(--cymru-border-width-control) solid var(--cymru-color-border-strong);
+  border-radius: var(--cymru-radius-md);
+  background-color: var(--cymru-color-surface);
+  color: var(--cymru-color-text);
+  box-shadow: var(--cymru-elevation-popover);
+}
+
+.cy-popover__panel--bottom-start {
+  inset-block-start: calc(100% + var(--cymru-space-1));
+  inset-inline-start: 0;
+}
+
+.cy-popover__panel--bottom-end {
+  inset-block-start: calc(100% + var(--cymru-space-1));
+  inset-inline-end: 0;
+}
+
+.cy-popover__panel--top-start {
+  inset-block-end: calc(100% + var(--cymru-space-1));
+  inset-inline-start: 0;
+}
+
+.cy-popover__panel--top-end {
+  inset-block-end: calc(100% + var(--cymru-space-1));
+  inset-inline-end: 0;
+}
+
+.cy-popover__panel--match-width {
+  inline-size: 100%;
+  min-inline-size: 100%;
+}
+
+.cy-popover__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cymru-space-2);
+  padding-block-end: var(--cymru-space-2);
+  margin-block-end: var(--cymru-space-2);
+  border-block-end: var(--cymru-border-width-divider) solid var(--cymru-color-border);
+}
+
+.cy-popover__title {
+  font-size: var(--cymru-font-size-sm);
+  font-weight: var(--cymru-font-weight-semibold);
+  color: var(--cymru-color-text);
+}
+
+.cy-popover__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0;
+  border: var(--cymru-border-width-thin) solid transparent;
+  border-radius: var(--cymru-radius-control);
+  background: transparent;
+  color: var(--cymru-color-text-secondary);
+  cursor: pointer;
+}
+
+.cy-popover__close:hover {
+  background-color: var(--cymru-color-surface-hover);
+  color: var(--cymru-color-text);
+}
+
+.cy-popover__close:focus-visible {
+  outline: var(--cymru-focus-ring-width) solid var(--cymru-focus-ring-color);
+  outline-offset: var(--cymru-focus-ring-offset);
+}
+
+.cy-popover__body {
+  font-size: var(--cymru-font-size-sm);
+}
+
+@media (forced-colors: active) {
+  .cy-popover__panel {
+    border-color: CanvasText;
+  }
+}

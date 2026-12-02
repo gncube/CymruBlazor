@@ -1,0 +1,221 @@
+@layer components;
+
+/*
+ * CymruBlazor Forms - CyDatePicker
+ *
+ * Calendar date picker combining a formatted text input with a popup calendar grid.
+ * Semantic tokens only, so light, dark, and high-contrast themes follow automatically.
+ */
+
+.cy-date-picker__control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cymru-space-1);
+  max-inline-size: 100%;
+}
+
+.cy-date-picker__input {
+  inline-size: 11rem;
+}
+
+.cy-date-picker__clear,
+.cy-date-picker__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: var(--cymru-border-width-control) solid var(--cymru-color-border-strong);
+  border-radius: var(--cymru-radius-control);
+  background-color: var(--cymru-color-surface);
+  color: var(--cymru-color-text);
+  cursor: pointer;
+}
+
+.cy-date-picker__clear:hover:not(:disabled),
+.cy-date-picker__toggle:hover:not(:disabled),
+.cy-date-picker__toggle[aria-expanded="true"] {
+  background-color: var(--cymru-color-surface-hover);
+}
+
+.cy-date-picker__clear:focus-visible,
+.cy-date-picker__toggle:focus-visible {
+  outline: var(--cymru-focus-ring-width) solid var(--cymru-focus-ring-color);
+  outline-offset: var(--cymru-focus-ring-offset);
+}
+
+.cy-date-picker__clear:disabled,
+.cy-date-picker__toggle:disabled {
+  background-color: var(--cymru-color-disabled-background);
+  color: var(--cymru-color-disabled-text);
+  border-color: var(--cymru-color-border);
+  cursor: not-allowed;
+}
+
+.cy-date-picker__calendar {
+  position: absolute;
+  inset-block-start: calc(100% + var(--cymru-space-1));
+  inset-inline-start: 0;
+  z-index: var(--cymru-z-popover);
+  inline-size: 20rem;
+  max-inline-size: calc(100vw - var(--cymru-space-4));
+  padding: var(--cymru-space-3);
+  border: var(--cymru-border-width-control) solid var(--cymru-color-border-strong);
+  border-radius: var(--cymru-radius-md);
+  background-color: var(--cymru-color-surface);
+  color: var(--cymru-color-text);
+  box-shadow: var(--cymru-elevation-popover);
+}
+
+.cy-date-picker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cymru-space-2);
+  margin-block-end: var(--cymru-space-2);
+}
+
+.cy-date-picker__month-label {
+  font-size: var(--cymru-font-size-sm);
+  font-weight: var(--cymru-font-weight-bold);
+  color: var(--cymru-color-text);
+}
+
+.cy-date-picker__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.25rem;
+  min-block-size: 2.25rem;
+  padding: 0;
+  border: var(--cymru-border-width-thin) solid transparent;
+  border-radius: var(--cymru-radius-control);
+  background: transparent;
+  color: var(--cymru-color-text);
+  cursor: pointer;
+}
+
+.cy-date-picker__nav:hover {
+  background-color: var(--cymru-color-surface-hover);
+}
+
+.cy-date-picker__nav:focus-visible {
+  outline: var(--cymru-focus-ring-width) solid var(--cymru-focus-ring-color);
+  outline-offset: var(--cymru-focus-ring-offset);
+}
+
+.cy-date-picker__grid {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+
+.cy-date-picker__weekday {
+  padding-block: var(--cymru-space-1);
+  font-size: var(--cymru-font-size-xs);
+  font-weight: var(--cymru-font-weight-semibold);
+  color: var(--cymru-color-text-secondary);
+}
+
+.cy-date-picker__cell {
+  padding: 1px;
+}
+
+.cy-date-picker__day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0;
+  border: var(--cymru-border-width-thin) solid transparent;
+  border-radius: var(--cymru-radius-control);
+  background: transparent;
+  color: var(--cymru-color-text);
+  font: inherit;
+  font-size: var(--cymru-font-size-sm);
+  cursor: pointer;
+}
+
+.cy-date-picker__day:hover:not(:disabled) {
+  background-color: var(--cymru-color-surface-hover);
+}
+
+.cy-date-picker__day:focus-visible {
+  outline: var(--cymru-focus-ring-width) solid var(--cymru-focus-ring-color);
+  outline-offset: 1px;
+}
+
+.cy-date-picker__day--outside {
+  color: var(--cymru-color-text-secondary);
+}
+
+.cy-date-picker__day--today {
+  border-color: var(--cymru-color-primary);
+  font-weight: var(--cymru-font-weight-bold);
+}
+
+.cy-date-picker__day--selected {
+  background-color: var(--cymru-color-primary);
+  color: var(--cymru-color-primary-text);
+  font-weight: var(--cymru-font-weight-bold);
+}
+
+.cy-date-picker__day--selected:hover:not(:disabled) {
+  background-color: var(--cymru-color-primary);
+  color: var(--cymru-color-primary-text);
+}
+
+.cy-date-picker__day:disabled {
+  color: var(--cymru-color-disabled-text);
+  cursor: not-allowed;
+}
+
+.cy-date-picker__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--cymru-space-2);
+  padding-block-start: var(--cymru-space-2);
+  margin-block-start: var(--cymru-space-2);
+  border-block-start: var(--cymru-border-width-divider) solid var(--cymru-color-border);
+}
+
+.cy-date-picker__action {
+  min-block-size: 2rem;
+  padding: var(--cymru-space-1) var(--cymru-space-3);
+  border: var(--cymru-border-width-control) solid var(--cymru-color-border);
+  border-radius: var(--cymru-radius-control);
+  background: transparent;
+  color: var(--cymru-color-text);
+  font: inherit;
+  font-size: var(--cymru-font-size-xs);
+  font-weight: var(--cymru-font-weight-semibold);
+  cursor: pointer;
+}
+
+.cy-date-picker__action:hover:not(:disabled) {
+  background-color: var(--cymru-color-surface-hover);
+}
+
+.cy-date-picker__action:focus-visible {
+  outline: var(--cymru-focus-ring-width) solid var(--cymru-focus-ring-color);
+  outline-offset: var(--cymru-focus-ring-offset);
+}
+
+.cy-date-picker__action:disabled {
+  color: var(--cymru-color-disabled-text);
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .cy-date-picker__calendar {
+    border-color: CanvasText;
+  }
+
+  .cy-date-picker__day--selected {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}

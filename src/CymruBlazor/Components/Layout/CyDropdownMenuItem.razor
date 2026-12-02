@@ -1,0 +1,64 @@
+@inherits CyComponentBase
+@implements IDisposable
+@using CymruBlazor.Components.Content
+
+<li role="none" class="cy-dropdown-menu__item-wrapper">
+    @if (!string.IsNullOrWhiteSpace(Href))
+    {
+        <a @ref="_element"
+           id="@Id"
+           href="@(Disabled ? null : Href)"
+           role="menuitem"
+           class="@CssClass"
+           style="@CssStyle"
+           tabindex="@(Menu?.IsActive(this) == true ? 0 : -1)"
+           aria-disabled="@(Disabled ? "true" : null)"
+           @onclick="ActivateAsync"
+           @attributes="AdditionalAttributes">
+            @RenderInner()
+        </a>
+    }
+    else
+    {
+        <button @ref="_element"
+                id="@Id"
+                type="button"
+                role="menuitem"
+                class="@CssClass"
+                style="@CssStyle"
+                tabindex="@(Menu?.IsActive(this) == true ? 0 : -1)"
+                aria-disabled="@(Disabled ? "true" : null)"
+                @onclick="ActivateAsync"
+                @attributes="AdditionalAttributes">
+            @RenderInner()
+        </button>
+    }
+</li>
+
+@code {
+    private RenderFragment RenderInner() => __builder =>
+    {
+        if (!string.IsNullOrWhiteSpace(Icon))
+        {
+            <CyIcon Name="@Icon" Size="18" />
+        }
+
+        <span class="cy-dropdown-menu__item-content">
+            <span class="cy-dropdown-menu__item-text">
+                @if (ChildContent is not null)
+                {
+                    @ChildContent
+                }
+                else
+                {
+                    @Text
+                }
+            </span>
+
+            @if (!string.IsNullOrWhiteSpace(Description))
+            {
+                <span class="cy-dropdown-menu__item-description">@Description</span>
+            }
+        </span>
+    };
+}

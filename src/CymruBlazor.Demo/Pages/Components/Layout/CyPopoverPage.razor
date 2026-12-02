@@ -1,0 +1,102 @@
+@page "/layouts/popover"
+@namespace CymruBlazor.Demo.Pages.Components.Layout
+@using CymruBlazor.Demo.SharedComponents
+
+<CyPageHeader Title="CyPopover" Subtitle="Interactive, non-modal disclosure overlay anchored to a trigger button.">
+    <Breadcrumb>
+        <CyBreadcrumb>
+            <CyBreadcrumbItem Text="Layout" Href="/layouts" />
+            <CyBreadcrumbItem Text="CyPopover" />
+        </CyBreadcrumb>
+    </Breadcrumb>
+</CyPageHeader>
+
+<div class="cb-tabs" role="tablist" aria-label="@Strings.Nav.ComponentDocumentationTabs">
+    <button type="button" role="tab" id="tab-examples" aria-controls="@(_activeTab == Tab.Examples ? "panel-examples" : null)" aria-selected="@(_activeTab == Tab.Examples)" class="cb-tab-btn @(_activeTab == Tab.Examples ? "active" : "")" @onclick="() => _activeTab = Tab.Examples">@Strings.Nav.Examples</button>
+    <button type="button" role="tab" id="tab-api" aria-controls="@(_activeTab == Tab.Api ? "panel-api" : null)" aria-selected="@(_activeTab == Tab.Api)" class="cb-tab-btn @(_activeTab == Tab.Api ? "active" : "")" @onclick="() => _activeTab = Tab.Api">@Strings.Nav.Api</button>
+    <button type="button" role="tab" id="tab-accessibility" aria-controls="@(_activeTab == Tab.Accessibility ? "panel-accessibility" : null)" aria-selected="@(_activeTab == Tab.Accessibility)" class="cb-tab-btn @(_activeTab == Tab.Accessibility ? "active" : "")" @onclick="() => _activeTab = Tab.Accessibility">@Strings.Nav.Accessibility</button>
+</div>
+
+@if (_activeTab == Tab.Examples)
+{
+    <div role="tabpanel" id="panel-examples" aria-labelledby="tab-examples" tabindex="0">
+        <span class="cb-panel-caption">Preview</span>
+        <div class="cb-workbench-preview" style="justify-content: flex-start; align-items: flex-start; flex-direction: column; gap: var(--cymru-space-4);">
+            <h2 style="margin: 0; font-size: 1.125rem;">1. Interactive Filter Popover</h2>
+            <CyPopover Label="Filter options"
+                       TriggerText="Filter options"
+                       TriggerIcon="filter"
+                       Title="Clinical filters"
+                       ShowCloseButton="true"
+                       @bind-Open="_open">
+                <p style="margin: 0 0 var(--cymru-space-2) 0;">Choose status filters or press Escape to close.</p>
+                <CyButton Size="ComponentSize.Small" OnClick="() => _open = false">Apply</CyButton>
+            </CyPopover>
+
+            <h2 style="margin: 0; font-size: 1.125rem;">2. Welsh Localisation (Cymraeg)</h2>
+            <CyPopover Label="Dewisiadau"
+                       TriggerText="Dewisiadau"
+                       Title="Colofnau gweladwy"
+                       ShowCloseButton="true"
+                       Text="_welshText">
+                <p style="margin: 0;">Cynnwys y pop-over yn Gymraeg.</p>
+            </CyPopover>
+        </div>
+
+        <div class="cb-playground-panel" style="padding:0; background:none; border:none;">
+            <span class="cb-panel-caption">Code</span>
+            <CyCodeBlock Code="@GeneratedCode" Language="razor" />
+        </div>
+    </div>
+}
+else if (_activeTab == Tab.Api)
+{
+    <div role="tabpanel" id="panel-api" aria-labelledby="tab-api" tabindex="0">
+        <DemoApiTable Parameters="_apiDocs" />
+    </div>
+}
+else
+{
+    <div role="tabpanel" id="panel-accessibility" aria-labelledby="tab-accessibility" tabindex="0">
+        <DemoAccessibilityChecklist Items="_a11yItems" />
+    </div>
+}
+
+@code {
+    private enum Tab { Examples, Api, Accessibility }
+    private Tab _activeTab = Tab.Examples;
+    private bool _open;
+
+    private readonly CyPopoverText _welshText = new() { Close = "Cau" };
+
+    private string GeneratedCode => """
+        <CyPopover Label="Filter options"
+                   TriggerText="Filter options"
+                   TriggerIcon="filter"
+                   Title="Clinical filters"
+                   ShowCloseButton="true"
+                   @bind-Open="_open">
+            <p>Choose status filters or press Escape to close.</p>
+        </CyPopover>
+        """;
+
+    private readonly IReadOnlyList<DemoApiTable.ApiParameterDoc> _apiDocs =
+    [
+        new("CyPopover.Label", "string?", "null", "Accessible name of the trigger button (required when TriggerText is empty)."),
+        new("CyPopover.TriggerText", "string?", "null", "Visible text on the trigger button."),
+        new("CyPopover.TriggerIcon", "string?", "null", "Icon name from IconRegistry for the trigger button."),
+        new("CyPopover.Title", "string?", "null", "Optional heading displayed inside the popover header."),
+        new("CyPopover.ShowCloseButton", "bool", "false", "Whether to render a close button in the popover header."),
+        new("CyPopover.Placement", "CyPopoverPlacement", "BottomStart", "Panel placement relative to trigger (BottomStart, BottomEnd, TopStart, TopEnd)."),
+        new("CyPopover.Open", "bool", "false", "Two-way bindable open state."),
+        new("CyPopover.Text", "CyPopoverText?", "null", "Localisable phrase overrides (Close).")
+    ];
+
+    private readonly IReadOnlyList<DemoAccessibilityChecklist.AccessibilityCriterion> _a11yItems =
+    [
+        new("Disclosure wiring", "Trigger exposes aria-haspopup=\"dialog\", aria-expanded, and aria-controls."),
+        new("Keyboard dismissal", "Pressing Escape closes the popover and returns focus to the trigger button."),
+        new("Tab navigation", "Tab moves naturally through interactive controls inside the non-modal panel."),
+        new("Touch target size", "Trigger meets WCAG 2.2 SC 2.5.8 minimum 44px target dimensions.")
+    ];
+}

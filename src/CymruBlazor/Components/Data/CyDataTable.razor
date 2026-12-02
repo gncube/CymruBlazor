@@ -3,6 +3,8 @@
 @using CymruBlazor.Components.Content
 @using CymruBlazor.Components.Feedback
 @using CymruBlazor.Components.Forms
+@using CymruBlazor.Components.Layout
+@using CymruBlazor.Enums
 
 <div id="@Id" class="@CssClass" style="@CssStyle" @attributes="AdditionalAttributes">
 
@@ -11,7 +13,7 @@
         <div class="cy-data-table__toolbar">@Toolbar</div>
     }
 
-    @if (ShowSearch || HasActiveFilters)
+    @if (ShowSearch || HasActiveFilters || ShowColumnChooser)
     {
         <div class="cy-data-table__filter-bar">
             @if (ShowSearch)
@@ -45,6 +47,51 @@
                     <CyIcon Name="close" Size="14" />
                     <span>@EffectiveText.ClearAllFilters</span>
                 </button>
+            }
+
+            @if (ShowColumnChooser)
+            {
+                <div class="cy-data-table__column-chooser">
+                    <CyPopover Label="@EffectiveText.ColumnChooserLabel"
+                               TriggerText="@EffectiveText.ColumnChooserLabel"
+                               TriggerIcon="settings"
+                               Title="@EffectiveText.ColumnChooserTitle"
+                               Placement="CyPopoverPlacement.BottomEnd"
+                               ShowCloseButton="true">
+                        <ul class="cy-data-table__column-chooser-list">
+                            @foreach (var column in Columns)
+                            {
+                                var col = column;
+                                var isVisible = IsColumnVisible(col);
+                                var isDisabled = IsColumnToggleDisabled(col);
+                                var inputId = $"{Id}-col-{SanitizeId(col.EffectiveKey)}";
+
+                                <li class="cy-data-table__column-chooser-item">
+                                    <label class="cy-data-table__column-chooser-label" for="@inputId">
+                                        <input id="@inputId"
+                                               type="checkbox"
+                                               class="cy-data-table__checkbox"
+                                               checked="@isVisible"
+                                               disabled="@isDisabled"
+                                               @onchange="e => ToggleColumnVisibilityAsync(col, e.Value is true)" />
+                                        <span>@col.Header</span>
+                                    </label>
+                                </li>
+                            }
+                        </ul>
+
+                        @if (_hiddenColumns.Count > 0)
+                        {
+                            <div class="cy-data-table__column-chooser-footer">
+                                <button type="button"
+                                        class="cy-data-table__column-chooser-reset"
+                                        @onclick="ShowAllColumnsAsync">
+                                    @EffectiveText.ShowAllColumns
+                                </button>
+                            </div>
+                        }
+                    </CyPopover>
+                </div>
             }
         </div>
     }
@@ -113,7 +160,7 @@
                     </th>
                 }
 
-                @foreach (var column in Columns)
+                @foreach (var column in VisibleColumnList)
                 {
                     var col = column;
 
@@ -136,7 +183,7 @@
                     </th>
                 }
 
-                @if (RowActions is not null)
+                @if (HasRowActions)
                 {
                     <th scope="col"><span class="u-sr-only">@EffectiveText.ActionsHeader</span></th>
                 }
@@ -155,7 +202,7 @@
                         <td class="cy-data-table__expand-cell"></td>
                     }
 
-                    @foreach (var column in Columns)
+                    @foreach (var column in VisibleColumnList)
                     {
                         var col = column;
                         <td class="@CellClass(col)">
@@ -181,7 +228,7 @@
                         </td>
                     }
 
-                    @if (RowActions is not null)
+                    @if (HasRowActions)
                     {
                         <td></td>
                     }
@@ -276,7 +323,7 @@
                             </td>
                         }
 
-                        @foreach (var column in Columns)
+                        @foreach (var column in VisibleColumnList)
                         {
                             var col = column;
 
@@ -290,9 +337,34 @@
                             }
                         }
 
-                        @if (RowActions is not null)
+                        @if (HasRowActions)
                         {
-                            <td class="cy-data-table__actions-cell" data-label="@EffectiveText.ActionsHeader">@RowActions(current)</td>
+                            <td class="cy-data-table__actions-cell" data-label="@EffectiveText.ActionsHeader">
+                                @if (RowActions is not null)
+                                {
+                                    @RowActions(current)
+                                }
+                                else if (RowActionItems is not null)
+                                {
+                                    var actions = RowActionItems(current);
+                                    if (actions.Count > 0)
+                                    {
+                                        <CyDropdownMenu Label="@RowActionsMenuLabel(current)" Icon="more" AlignEnd="true">
+                                            @foreach (var action in actions)
+                                            {
+                                                var act = action;
+                                                <CyDropdownMenuItem Text="@act.Text"
+                                                                    Icon="@act.Icon"
+                                                                    Href="@act.Href"
+                                                                    Disabled="@act.Disabled"
+                                                                    Destructive="@act.Destructive"
+                                                                    Description="@act.Description"
+                                                                    OnClick="@(() => InvokeRowActionAsync(act, current))" />
+                                            }
+                                        </CyDropdownMenu>
+                                    }
+                                }
+                            </td>
                         }
 
                     </tr>

@@ -1,0 +1,9 @@
+@namespace CymruBlazor.Components.Layout
+
+<li role="presentation" class="cy-dropdown-menu__label">@Text</li>
+
+@code {
+    /// <summary>Section heading text.</summary>
+    [Parameter, EditorRequired]
+    public required string Text { get; set; }
+}

@@ -1,0 +1,91 @@
+@page "/layouts/dropdown-menu"
+@namespace CymruBlazor.Demo.Pages.Components.Layout
+@using CymruBlazor.Demo.SharedComponents
+
+<CyPageHeader Title="CyDropdownMenu" Subtitle="WAI-ARIA menu button with action items, section labels, dividers, and destructive styling.">
+    <Breadcrumb>
+        <CyBreadcrumb>
+            <CyBreadcrumbItem Text="Layout" Href="/layouts" />
+            <CyBreadcrumbItem Text="CyDropdownMenu" />
+        </CyBreadcrumb>
+    </Breadcrumb>
+</CyPageHeader>
+
+<div class="cb-tabs" role="tablist" aria-label="@Strings.Nav.ComponentDocumentationTabs">
+    <button type="button" role="tab" id="tab-examples" aria-controls="@(_activeTab == Tab.Examples ? "panel-examples" : null)" aria-selected="@(_activeTab == Tab.Examples)" class="cb-tab-btn @(_activeTab == Tab.Examples ? "active" : "")" @onclick="() => _activeTab = Tab.Examples">@Strings.Nav.Examples</button>
+    <button type="button" role="tab" id="tab-api" aria-controls="@(_activeTab == Tab.Api ? "panel-api" : null)" aria-selected="@(_activeTab == Tab.Api)" class="cb-tab-btn @(_activeTab == Tab.Api ? "active" : "")" @onclick="() => _activeTab = Tab.Api">@Strings.Nav.Api</button>
+    <button type="button" role="tab" id="tab-accessibility" aria-controls="@(_activeTab == Tab.Accessibility ? "panel-accessibility" : null)" aria-selected="@(_activeTab == Tab.Accessibility)" class="cb-tab-btn @(_activeTab == Tab.Accessibility ? "active" : "")" @onclick="() => _activeTab = Tab.Accessibility">@Strings.Nav.Accessibility</button>
+</div>
+
+@if (_activeTab == Tab.Examples)
+{
+    <div role="tabpanel" id="panel-examples" aria-labelledby="tab-examples" tabindex="0">
+        <span class="cb-panel-caption">Preview</span>
+        <div class="cb-workbench-preview" style="justify-content: flex-start; align-items: flex-start; flex-direction: column; gap: var(--cymru-space-4);">
+            <h2 style="margin: 0; font-size: 1.125rem;">1. Action Menu with Sections &amp; Dividers</h2>
+            <CyDropdownMenu Label="Patient actions" Text="Actions">
+                <CyDropdownMenuLabel Text="Record" />
+                <CyDropdownMenuItem Text="Edit details" Icon="edit" OnClick="@(() => _lastAction = "Edit clicked")" />
+                <CyDropdownMenuItem Text="Export summary" Icon="export" Description="Download as PDF" OnClick="@(() => _lastAction = "Export clicked")" />
+                <CyDropdownMenuDivider />
+                <CyDropdownMenuItem Text="Archive record" Disabled="true" />
+                <CyDropdownMenuItem Text="Delete record" Destructive="true" OnClick="@(() => _lastAction = "Delete clicked")" />
+            </CyDropdownMenu>
+
+            @if (!string.IsNullOrEmpty(_lastAction))
+            {
+                <p style="margin: 0; color: var(--cymru-color-text-muted);">Last action: @_lastAction</p>
+            }
+        </div>
+
+        <div class="cb-playground-panel" style="padding:0; background:none; border:none;">
+            <span class="cb-panel-caption">Code</span>
+            <CyCodeBlock Code="@GeneratedCode" Language="razor" />
+        </div>
+    </div>
+}
+else if (_activeTab == Tab.Api)
+{
+    <div role="tabpanel" id="panel-api" aria-labelledby="tab-api" tabindex="0">
+        <DemoApiTable Parameters="_apiDocs" />
+    </div>
+}
+else
+{
+    <div role="tabpanel" id="panel-accessibility" aria-labelledby="tab-accessibility" tabindex="0">
+        <DemoAccessibilityChecklist Items="_a11yItems" />
+    </div>
+}
+
+@code {
+    private enum Tab { Examples, Api, Accessibility }
+    private Tab _activeTab = Tab.Examples;
+    private string? _lastAction;
+
+    private string GeneratedCode => """
+        <CyDropdownMenu Label="Patient actions" Text="Actions">
+            <CyDropdownMenuLabel Text="Record" />
+            <CyDropdownMenuItem Text="Edit details" Icon="edit" OnClick="HandleEdit" />
+            <CyDropdownMenuDivider />
+            <CyDropdownMenuItem Text="Delete record" Destructive="true" OnClick="HandleDelete" />
+        </CyDropdownMenu>
+        """;
+
+    private readonly IReadOnlyList<DemoApiTable.ApiParameterDoc> _apiDocs =
+    [
+        new("CyDropdownMenu.Label", "string?", "null", "Accessible name of the trigger button (required when Text is empty)."),
+        new("CyDropdownMenu.Text", "string?", "null", "Visible text on the trigger button."),
+        new("CyDropdownMenu.Icon", "string?", "null", "Optional leading icon; defaults to \"more\" when Text is empty."),
+        new("CyDropdownMenu.AlignEnd", "bool", "false", "Aligns the menu's right edge with the trigger's right edge."),
+        new("CyDropdownMenu.Open", "bool", "false", "Two-way bindable open state."),
+        new("CyDropdownMenuItem.Text", "string?", "null", "Visible label of the menu item."),
+        new("CyDropdownMenuItem.Destructive", "bool", "false", "Applies danger colour styling for destructive actions.")
+    ];
+
+    private readonly IReadOnlyList<DemoAccessibilityChecklist.AccessibilityCriterion> _a11yItems =
+    [
+        new("WAI-ARIA Menu Button", "Trigger uses aria-haspopup=\"menu\"; list uses role=\"menu\"; items use role=\"menuitem\"."),
+        new("Roving tabindex", "ArrowDown/ArrowUp/Home/End move focus between enabled items and skip disabled items."),
+        new("Disabled items", "Disabled items stay visible with aria-disabled=\"true\" and cannot be activated.")
+    ];
+}

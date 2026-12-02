@@ -1,0 +1,175 @@
+@layer components;
+
+/*
+ * CymruBlazor Dropdown Menu - CyDropdownMenu
+ *
+ * WAI-ARIA menu button pattern with items, section labels, and dividers.
+ * Semantic tokens only, so light, dark, and high-contrast themes follow automatically.
+ */
+
+.cy-dropdown-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.cy-dropdown-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cymru-space-2);
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: 0 var(--cymru-space-3);
+  border: var(--cymru-border-width-control) solid var(--cymru-color-border-strong);
+  border-radius: var(--cymru-radius-control);
+  background-color: var(--cymru-color-surface);
+  color: var(--cymru-color-text);
+  font: inherit;
+  font-weight: var(--cymru-font-weight-semibold);
+  cursor: pointer;
+}
+
+.cy-dropdown-menu__trigger--icon-only {
+  justify-content: center;
+  padding: 0;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--cymru-color-text-secondary);
+}
+
+.cy-dropdown-menu__trigger:hover:not(:disabled),
+.cy-dropdown-menu__trigger[aria-expanded="true"] {
+  background-color: var(--cymru-color-surface-hover);
+  color: var(--cymru-color-text);
+}
+
+.cy-dropdown-menu__trigger:focus-visible {
+  outline: var(--cymru-focus-ring-width) solid var(--cymru-focus-ring-color);
+  outline-offset: var(--cymru-focus-ring-offset);
+}
+
+.cy-dropdown-menu__trigger:disabled {
+  background-color: var(--cymru-color-disabled-background);
+  color: var(--cymru-color-disabled-text);
+  border-color: var(--cymru-color-border);
+  cursor: not-allowed;
+}
+
+.cy-dropdown-menu__chevron {
+  transition: transform 0.15s ease;
+}
+
+.cy-dropdown-menu__chevron--open {
+  transform: rotate(180deg);
+}
+
+.cy-dropdown-menu__list {
+  position: absolute;
+  inset-block-start: calc(100% + var(--cymru-space-1));
+  z-index: var(--cymru-z-dropdown);
+  min-inline-size: 13rem;
+  margin: 0;
+  padding: var(--cymru-space-1);
+  list-style: none;
+  border: var(--cymru-border-width-control) solid var(--cymru-color-border-strong);
+  border-radius: var(--cymru-radius-md);
+  background-color: var(--cymru-color-surface);
+  box-shadow: var(--cymru-elevation-dropdown);
+}
+
+.cy-dropdown-menu__list--start {
+  inset-inline-start: 0;
+}
+
+.cy-dropdown-menu__list--end {
+  inset-inline-end: 0;
+}
+
+.cy-dropdown-menu__item-wrapper {
+  margin: 0;
+  padding: 0;
+}
+
+.cy-dropdown-menu__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cymru-space-2);
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding: var(--cymru-space-2) var(--cymru-space-3);
+  border: none;
+  border-radius: var(--cymru-radius-control);
+  background: transparent;
+  color: var(--cymru-color-text);
+  font: inherit;
+  font-size: var(--cymru-font-size-sm);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cy-dropdown-menu__item:hover:not([aria-disabled="true"]),
+.cy-dropdown-menu__item:focus-visible:not([aria-disabled="true"]) {
+  background-color: var(--cymru-color-surface-hover);
+  color: var(--cymru-color-text);
+}
+
+.cy-dropdown-menu__item:focus-visible {
+  outline: var(--cymru-focus-ring-width) solid var(--cymru-focus-ring-color);
+  outline-offset: -2px;
+}
+
+.cy-dropdown-menu__item--destructive {
+  color: var(--cymru-color-danger);
+}
+
+.cy-dropdown-menu__item--destructive:hover:not([aria-disabled="true"]),
+.cy-dropdown-menu__item--destructive:focus-visible:not([aria-disabled="true"]) {
+  color: var(--cymru-color-danger);
+}
+
+.cy-dropdown-menu__item[aria-disabled="true"] {
+  color: var(--cymru-color-disabled-text);
+  cursor: not-allowed;
+}
+
+.cy-dropdown-menu__item-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cymru-space-1);
+}
+
+.cy-dropdown-menu__item-text {
+  font-weight: var(--cymru-font-weight-medium);
+}
+
+.cy-dropdown-menu__item-description {
+  font-size: var(--cymru-font-size-xs);
+  color: var(--cymru-color-text-secondary);
+}
+
+.cy-dropdown-menu__label {
+  padding: var(--cymru-space-2) var(--cymru-space-3) var(--cymru-space-1);
+  font-size: var(--cymru-font-size-xs);
+  font-weight: var(--cymru-font-weight-semibold);
+  color: var(--cymru-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cy-dropdown-menu__divider {
+  block-size: 0;
+  margin: var(--cymru-space-1) 0;
+  border-block-start: var(--cymru-border-width-divider) solid var(--cymru-color-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cy-dropdown-menu__chevron {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cy-dropdown-menu__list {
+    border-color: CanvasText;
+  }
+}
