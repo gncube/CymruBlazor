@@ -11,6 +11,9 @@ public sealed class CyDataTableColumnChooserAndRowActionsTests : TestContextBase
 {
     private sealed record Patient(int Id, string Name, string Ward, string Status);
 
+    private static readonly string[] ExpectedVisibleColumns = ["name", "status"];
+    private static readonly string[] ExpectedHeaders = ["Name", "Status"];
+
     private static readonly IReadOnlyList<Patient> SamplePatients =
     [
         new(1, "Alys Evans", "Cardiology", "Active"),
@@ -67,10 +70,10 @@ public sealed class CyDataTableColumnChooserAndRowActionsTests : TestContextBase
         checkboxes[1].Change(false);
 
         visibleColumns.ShouldNotBeNull();
-        visibleColumns.ShouldBe(new[] { "name", "status" });
+        visibleColumns.ShouldBe(ExpectedVisibleColumns);
 
         var headers = cut.FindAll("thead th").Select(th => th.TextContent.Trim()).ToList();
-        headers.ShouldBe(new[] { "Name", "Status" });
+        headers.ShouldBe(ExpectedHeaders);
         cut.Find("[role='status']").TextContent.ShouldContain("2 of 3 columns visible.");
 
         // Unchecking Status too -> Status is last hideable? Actually Name is still visible (total 2), so Status can be hidden, leaving only Name
@@ -101,7 +104,7 @@ public sealed class CyDataTableColumnChooserAndRowActionsTests : TestContextBase
             .Add(c => c.ShowColumnChooser, true));
 
         var headers = cut.FindAll("thead th").Select(th => th.TextContent.Trim()).ToList();
-        headers.ShouldBe(new[] { "Name", "Status" });
+        headers.ShouldBe(ExpectedHeaders);
     }
 
     [Fact]
