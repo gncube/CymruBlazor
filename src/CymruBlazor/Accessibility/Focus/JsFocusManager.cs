@@ -111,7 +111,13 @@ public sealed partial class JsFocusManager(
                 "activateTrapById",
                 cancellationToken,
                 elementId,
-                new { autoFocus = effective.AutoFocus, restoreFocus = effective.RestoreFocus, preventScroll = effective.PreventScroll, mediaQuery = effective.MediaQuery })
+                new FocusTrapInteropOptions
+                {
+                    AutoFocus = effective.AutoFocus,
+                    RestoreFocus = effective.RestoreFocus,
+                    PreventScroll = effective.PreventScroll,
+                    MediaQuery = effective.MediaQuery
+                })
                 .ConfigureAwait(false);
 
             return token == 0 ? NoopHandle.Instance : new TrapHandle(this, token);

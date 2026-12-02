@@ -80,6 +80,28 @@ public sealed class CyDrawerTests : TestContextBase
     }
 
     [Fact]
+    public void Should_Pass_Typed_DialogInteropOptions_To_ShowDialog_And_Serialize_Cleanly()
+    {
+        var cut = RenderDrawer(open: true, p => p
+            .Add(c => c.Dismissible, true)
+            .Add(c => c.CloseOnBackdropClick, true));
+
+        cut.WaitForAssertion(() =>
+        {
+            var invocations = _overlay.Invocations["showDialog"];
+            invocations.Count.ShouldBeGreaterThan(0);
+            var options = invocations[0].Arguments[2];
+            options.ShouldNotBeNull();
+            options.GetType().Name.ShouldBe("DialogInteropOptions");
+
+            // Verify System.Text.Json serializes without throwing ConstructorContainsNullParameterNames
+            var json = System.Text.Json.JsonSerializer.Serialize(options);
+            json.ShouldContain("\"dismissible\":true");
+            json.ShouldContain("\"closeOnBackdropClick\":true");
+        });
+    }
+
+    [Fact]
     public void Should_Release_The_Overlay_And_Raise_OnClosed_When_Closed_By_The_Parent()
     {
         // Loose-mode module calls return 0 for the token, so drive the token through a real value.

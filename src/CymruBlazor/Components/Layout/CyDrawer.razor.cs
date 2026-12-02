@@ -281,7 +281,7 @@ public partial class CyDrawer : CyLayoutComponentBase, IHasSize, IAsyncDisposabl
             "showDialog",
             _dialog,
             _selfReference,
-            new { dismissible = Dismissible, closeOnBackdropClick = CloseOnBackdropClick });
+            new DialogInteropOptions(Dismissible, CloseOnBackdropClick));
 
         _lastDismissible = Dismissible;
         _lastCloseOnBackdropClick = CloseOnBackdropClick;
@@ -297,7 +297,7 @@ public partial class CyDrawer : CyLayoutComponentBase, IHasSize, IAsyncDisposabl
             await _module.InvokeVoidAsync(
                 "updateDialog",
                 _token,
-                new { dismissible = Dismissible, closeOnBackdropClick = CloseOnBackdropClick });
+                new DialogInteropOptions(Dismissible, CloseOnBackdropClick));
         }
     }
 
