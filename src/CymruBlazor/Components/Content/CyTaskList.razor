@@ -1,0 +1,85 @@
+@inherits CyLayoutComponentBase
+@namespace CymruBlazor.Components.Content
+
+@if (ShowNumbers)
+{
+    <ol id="@Id"
+        class="@CssClass"
+        style="@CssStyle"
+        aria-label="@AriaLabel"
+        @attributes="AdditionalAttributes">
+        @RenderItems()
+    </ol>
+}
+else
+{
+    <ul id="@Id"
+        class="@CssClass"
+        style="@CssStyle"
+        aria-label="@AriaLabel"
+        @attributes="AdditionalAttributes">
+        @RenderItems()
+    </ul>
+}
+
+@code {
+    private RenderFragment RenderItems() => __builder =>
+    {
+        if (Items is null)
+        {
+            return;
+        }
+
+        for (var i = 0; i < Items.Count; i++)
+        {
+            var item = Items[i];
+            var index = i;
+            var baseId = string.IsNullOrWhiteSpace(Id) ? "cy-task-list" : Id;
+            var hintId = $"{baseId}-hint-{index}";
+            var statusId = $"{baseId}-status-{index}";
+            var describedBy = GetDescribedBy(item, hintId, statusId);
+            var isInteractive = item.Status != CyTaskStatus.CannotStartYet;
+            var hasHref = isInteractive && !string.IsNullOrWhiteSpace(item.Href);
+            var hasClick = isInteractive && !hasHref && OnItemClick.HasDelegate;
+
+            <li id="@item.Id" class="cy-task-list__item @(isInteractive ? "cy-task-list__item--with-link" : null)">
+                <div class="cy-task-list__name-and-hint">
+                    @if (hasHref)
+                    {
+                        <a class="cy-task-list__link"
+                           href="@item.Href"
+                           aria-describedby="@describedBy">
+                            @item.Title
+                        </a>
+                    }
+                    else if (hasClick)
+                    {
+                        <button type="button"
+                                class="cy-task-list__link cy-task-list__button"
+                                aria-describedby="@describedBy"
+                                @onclick="() => HandleItemClickAsync(item)">
+                            @item.Title
+                        </button>
+                    }
+                    else
+                    {
+                        <span class="cy-task-list__name" aria-describedby="@describedBy">
+                            @item.Title
+                        </span>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(item.Hint))
+                    {
+                        <div id="@hintId" class="cy-task-list__hint">
+                            @item.Hint
+                        </div>
+                    }
+                </div>
+
+                <div id="@statusId" class="@GetStatusCssClass(item.Status)">
+                    @GetStatusLabel(item)
+                </div>
+            </li>
+        }
+    };
+}
