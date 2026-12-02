@@ -102,22 +102,22 @@ jobs:
 
           # Recalculate index.html integrity hash in service-worker-assets.js
           if [ -f ./demo-publish/wwwroot/service-worker-assets.js ]; then
-            python3 -c "
-import hashlib, base64, re
+            python3 -c "if True:
+              import hashlib, base64, re
 
-with open('./demo-publish/wwwroot/index.html', 'rb') as f:
-    digest = base64.b64encode(hashlib.sha256(f.read()).digest()).decode('utf-8')
-new_hash = f'sha256-{digest}'
-print(f'Updating index.html hash in service-worker-assets.js to {new_hash}')
+              with open('./demo-publish/wwwroot/index.html', 'rb') as f:
+                  digest = base64.b64encode(hashlib.sha256(f.read()).digest()).decode('utf-8')
+              new_hash = f'sha256-{digest}'
+              print(f'Updating index.html hash in service-worker-assets.js to {new_hash}')
 
-with open('./demo-publish/wwwroot/service-worker-assets.js', 'r', encoding='utf-8') as f:
-    sw_assets = f.read()
+              with open('./demo-publish/wwwroot/service-worker-assets.js', 'r', encoding='utf-8') as f:
+                  sw_assets = f.read()
 
-sw_assets = re.sub(r'\"hash\":\s*\"[^\"]+\",\s*\"url\":\s*\"index\.html\"', f'\"hash\": \"{new_hash}\",\n      \"url\": \"index.html\"', sw_assets)
+              sw_assets = re.sub(r'\"hash\":\s*\"[^\"]+\",\s*\"url\":\s*\"index\.html\"', f'\"hash\": \"{new_hash}\",\n      \"url\": \"index.html\"', sw_assets)
 
-with open('./demo-publish/wwwroot/service-worker-assets.js', 'w', encoding='utf-8') as f:
-    f.write(sw_assets)
-"
+              with open('./demo-publish/wwwroot/service-worker-assets.js', 'w', encoding='utf-8') as f:
+                  f.write(sw_assets)
+            "
           fi
 
           # Remove pre-compressed files so web servers do not serve stale un-rewritten assets
