@@ -1,0 +1,45 @@
+@inherits CyLayoutComponentBase
+@namespace CymruBlazor.Components.Layout
+@using CymruBlazor.Components.Content
+
+@if (IsLink)
+{
+    <a id="@Id"
+       class="@CssClass"
+       style="@CssStyle"
+       href="@Href"
+       @attributes="AdditionalAttributes">
+        <CyIcon Name="chevron-left" Size="16" Class="cy-back-link__icon" />
+        <span class="cy-back-link__text">
+            @if (ChildContent is not null)
+            {
+                @ChildContent
+            }
+            else
+            {
+                @EffectiveLabel
+            }
+        </span>
+    </a>
+}
+else
+{
+    <button type="button"
+            id="@Id"
+            class="@CssClass"
+            style="@CssStyle"
+            @onclick="HandleClickAsync"
+            @attributes="AdditionalAttributes">
+        <CyIcon Name="chevron-left" Size="16" Class="cy-back-link__icon" />
+        <span class="cy-back-link__text">
+            @if (ChildContent is not null)
+            {
+                @ChildContent
+            }
+            else
+            {
+                @EffectiveLabel
+            }
+        </span>
+    </button>
+}
