@@ -28,3 +28,46 @@
 .cy-theme-provider {
   display: contents;
 }
+
+/* ==========================================================================
+   CyThemeToggle
+   ========================================================================== */
+
+.cy-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cymru-space-2);
+  min-height: var(--cymru-touch-target-min);
+  padding: var(--cymru-space-2) var(--cymru-space-3);
+  border: var(--cymru-border-width-thin) solid var(--cymru-color-border);
+  border-radius: var(--cymru-radius-sm);
+  background-color: var(--cymru-color-surface);
+  color: var(--cymru-color-text);
+  font-family: var(--cymru-font-family-base);
+  font-size: var(--cymru-font-size-sm);
+  font-weight: var(--cymru-font-weight-semibold);
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.cy-theme-toggle:hover:not(:disabled) {
+  background-color: var(--cymru-color-surface-hover);
+  border-color: var(--cymru-color-border-strong);
+}
+
+.cy-theme-toggle:focus-visible {
+  outline: var(--cymru-border-width-focus) solid var(--cymru-color-focus-outline);
+  outline-offset: 2px;
+  background-color: var(--cymru-color-focus);
+  color: var(--cymru-color-focus-text);
+}
+
+.cy-theme-toggle:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cy-theme-toggle__icon {
+  flex-shrink: 0;
+}
