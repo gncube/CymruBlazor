@@ -1,0 +1,95 @@
+@page "/foundations/theme-toggle"
+@namespace CymruBlazor.Demo.Pages.Components.Foundations
+@using CymruBlazor.Demo.SharedComponents
+@using CymruBlazor.Themes
+
+<CyPageHeader Title="CyThemeToggle" Subtitle="An accessible theme-switching control wired to IThemeService.">
+    <Breadcrumb>
+        <CyBreadcrumb>
+            <CyBreadcrumbItem Text="Foundations" Href="/foundations" />
+            <CyBreadcrumbItem Text="CyThemeToggle" />
+        </CyBreadcrumb>
+    </Breadcrumb>
+</CyPageHeader>
+
+<div class="cb-tabs" role="tablist" aria-label="@Strings.Nav.ComponentDocumentationTabs">
+    <button type="button" role="tab" id="tab-examples" aria-controls="@(_activeTab == Tab.Examples ? "panel-examples" : null)" aria-selected="@(_activeTab == Tab.Examples)" class="cb-tab-btn @(_activeTab == Tab.Examples ? "active" : "")" @onclick="() => _activeTab = Tab.Examples">@Strings.Nav.Examples</button>
+    <button type="button" role="tab" id="tab-api" aria-controls="@(_activeTab == Tab.Api ? "panel-api" : null)" aria-selected="@(_activeTab == Tab.Api)" class="cb-tab-btn @(_activeTab == Tab.Api ? "active" : "")" @onclick="() => _activeTab = Tab.Api">@Strings.Nav.Api</button>
+    <button type="button" role="tab" id="tab-accessibility" aria-controls="@(_activeTab == Tab.Accessibility ? "panel-accessibility" : null)" aria-selected="@(_activeTab == Tab.Accessibility)" class="cb-tab-btn @(_activeTab == Tab.Accessibility ? "active" : "")" @onclick="() => _activeTab = Tab.Accessibility">@Strings.Nav.Accessibility</button>
+</div>
+
+@if (_activeTab == Tab.Examples)
+{
+    <div role="tabpanel" id="panel-examples" aria-labelledby="tab-examples" tabindex="0">
+        <span class="cb-panel-caption">Preview</span>
+        <div class="cb-workbench-preview" style="justify-content: flex-start; align-items: flex-start; flex-direction: column; gap: var(--cymru-space-4);">
+
+            <h2 style="margin: 0; font-size: 1.125rem;">1. Light / Dark Toggle</h2>
+            <CyThemeToggle />
+
+            <h2 style="margin: 0; font-size: 1.125rem;">2. Include High Contrast Mode</h2>
+            <CyThemeToggle IncludeHighContrast="true" />
+
+            <h2 style="margin: 0; font-size: 1.125rem;">3. Compact Icon-Only Mode (Header)</h2>
+            <CyThemeToggle ShowLabel="false" />
+
+        </div>
+
+        <div class="cb-playground-panel" style="padding:0; background:none; border:none;">
+            <span class="cb-panel-caption">Code</span>
+            <CyCodeBlock Code="@GeneratedCode" Language="razor" />
+            <a class="cb-open-in-github"
+               href="https://github.com/gncube/CymruBlazor/blob/main/src/CymruBlazor/Components/Theming/CyThemeToggle.razor"
+               target="_blank" rel="noopener noreferrer">
+                Open in GitHub<span class="u-sr-only"> (opens in new tab)</span>
+            </a>
+        </div>
+    </div>
+}
+else if (_activeTab == Tab.Api)
+{
+    <div role="tabpanel" id="panel-api" aria-labelledby="tab-api" tabindex="0">
+        <DemoApiTable Parameters="_apiDocs" />
+    </div>
+}
+else
+{
+    <div role="tabpanel" id="panel-accessibility" aria-labelledby="tab-accessibility" tabindex="0">
+        <DemoAccessibilityChecklist Items="_a11yItems" />
+    </div>
+}
+
+@code {
+    private enum Tab { Examples, Api, Accessibility }
+
+    private Tab _activeTab = Tab.Examples;
+
+    private string GeneratedCode => """
+        @* Light / Dark toggle *@
+        <CyThemeToggle />
+
+        @* Cycle Light -> Dark -> High Contrast *@
+        <CyThemeToggle IncludeHighContrast="true" />
+
+        @* Compact icon-only button *@
+        <CyThemeToggle ShowLabel="false" />
+        """;
+
+    private readonly IReadOnlyList<DemoApiTable.ApiParameterDoc> _apiDocs =
+    [
+        new("CyThemeToggle.IncludeHighContrast", "bool", "false", "When true, cycles Light -> Dark -> HighContrast -> Light."),
+        new("CyThemeToggle.ShowIcon", "bool", "true", "Whether to render the theme icon."),
+        new("CyThemeToggle.ShowLabel", "bool", "true", "Whether to render the visible text label."),
+        new("CyThemeToggle.Disabled", "bool", "false", "Disables the toggle button."),
+        new("CyThemeToggle.AriaLabel", "string?", "null", "Overrides the computed accessible aria-label."),
+        new("CyThemeToggle.OnThemeChanged", "EventCallback<ThemeMode>", "default", "Invoked when the user switches themes."),
+        new("CyThemeToggle.Text", "CyThemeToggleText?", "null", "Localisable labels and aria-labels.")
+    ];
+
+    private readonly IReadOnlyList<DemoAccessibilityChecklist.AccessibilityCriterion> _a11yItems =
+    [
+        new("Native button & label", "Uses a native <button type=\"button\"> with a descriptive aria-label."),
+        new("Icon-only mode", "Compact icon-only mode (ShowLabel=\"false\") preserves the accessible aria-label."),
+        new("Touch target size", "Meets WCAG 2.2 SC 2.5.8 minimum 44px touch target height.")
+    ];
+}

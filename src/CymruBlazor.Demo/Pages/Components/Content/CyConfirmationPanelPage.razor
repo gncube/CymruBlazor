@@ -1,0 +1,97 @@
+@page "/content/confirmation-panel"
+@namespace CymruBlazor.Demo.Pages.Components.Content
+@using CymruBlazor.Demo.SharedComponents
+@using CymruBlazor.Enums
+
+<CyPageHeader Title="CyConfirmationPanel" Subtitle="NHS / GOV.UK confirmation banner for completed transactions, bookings, and referrals.">
+    <Breadcrumb>
+        <CyBreadcrumb>
+            <CyBreadcrumbItem Text="Content" Href="/content" />
+            <CyBreadcrumbItem Text="CyConfirmationPanel" />
+        </CyBreadcrumb>
+    </Breadcrumb>
+</CyPageHeader>
+
+<div class="cb-tabs" role="tablist" aria-label="@Strings.Nav.ComponentDocumentationTabs">
+    <button type="button" role="tab" id="tab-examples" aria-controls="@(_activeTab == Tab.Examples ? "panel-examples" : null)" aria-selected="@(_activeTab == Tab.Examples)" class="cb-tab-btn @(_activeTab == Tab.Examples ? "active" : "")" @onclick="() => _activeTab = Tab.Examples">@Strings.Nav.Examples</button>
+    <button type="button" role="tab" id="tab-api" aria-controls="@(_activeTab == Tab.Api ? "panel-api" : null)" aria-selected="@(_activeTab == Tab.Api)" class="cb-tab-btn @(_activeTab == Tab.Api ? "active" : "")" @onclick="() => _activeTab = Tab.Api">@Strings.Nav.Api</button>
+    <button type="button" role="tab" id="tab-accessibility" aria-controls="@(_activeTab == Tab.Accessibility ? "panel-accessibility" : null)" aria-selected="@(_activeTab == Tab.Accessibility)" class="cb-tab-btn @(_activeTab == Tab.Accessibility ? "active" : "")" @onclick="() => _activeTab = Tab.Accessibility">@Strings.Nav.Accessibility</button>
+</div>
+
+@if (_activeTab == Tab.Examples)
+{
+    <div role="tabpanel" id="panel-examples" aria-labelledby="tab-examples" tabindex="0">
+        <span class="cb-panel-caption">Preview</span>
+        <div class="cb-workbench-preview" style="justify-content: flex-start; align-items: stretch; flex-direction: column; gap: var(--cymru-space-4);">
+
+            <h2 style="margin: 0; font-size: 1.125rem;">1. Standard Confirmation Panel</h2>
+            <CyConfirmationPanel Heading="Referral submitted" HeadingLevel="3" Reference="NHS-4821-CYM">
+                <p>We have sent a confirmation email to your GP practice.</p>
+            </CyConfirmationPanel>
+
+            <h2 style="margin: 0; font-size: 1.125rem;">2. Welsh Localisation (Cymraeg)</h2>
+            <CyConfirmationPanel Heading="Atgyfeiriad wedi'i gyflwyno" HeadingLevel="3" Reference="CYM-9042" Text="_welshText">
+                <p>Rydym wedi anfon e-bost cadarnhad at eich meddygfa.</p>
+            </CyConfirmationPanel>
+
+        </div>
+
+        <div class="cb-playground-panel" style="padding:0; background:none; border:none;">
+            <span class="cb-panel-caption">Code</span>
+            <CyCodeBlock Code="@GeneratedCode" Language="razor" />
+            <a class="cb-open-in-github"
+               href="https://github.com/gncube/CymruBlazor/blob/main/src/CymruBlazor/Components/Content/CyConfirmationPanel.razor"
+               target="_blank" rel="noopener noreferrer">
+                Open in GitHub<span class="u-sr-only"> (opens in new tab)</span>
+            </a>
+        </div>
+    </div>
+}
+else if (_activeTab == Tab.Api)
+{
+    <div role="tabpanel" id="panel-api" aria-labelledby="tab-api" tabindex="0">
+        <DemoApiTable Parameters="_apiDocs" />
+    </div>
+}
+else
+{
+    <div role="tabpanel" id="panel-accessibility" aria-labelledby="tab-accessibility" tabindex="0">
+        <DemoAccessibilityChecklist Items="_a11yItems" />
+    </div>
+}
+
+@code {
+    private enum Tab { Examples, Api, Accessibility }
+
+    private Tab _activeTab = Tab.Examples;
+
+    private readonly CyConfirmationPanelText _welshText = new()
+    {
+        ReferenceLabel = "Eich cyfeirnod"
+    };
+
+    private string GeneratedCode => """
+        <CyConfirmationPanel Heading="Referral submitted" Reference="NHS-4821-CYM">
+            <p>We have sent a confirmation email to your GP practice.</p>
+        </CyConfirmationPanel>
+        """;
+
+    private readonly IReadOnlyList<DemoApiTable.ApiParameterDoc> _apiDocs =
+    [
+        new("CyConfirmationPanel.Heading", "string?", "null", "Main confirmation heading text (aliased as Title)."),
+        new("CyConfirmationPanel.HeadingLevel", "int", "1", "Semantic heading level (1-6). Defaults to 1; adjust when nested under another heading."),
+        new("CyConfirmationPanel.HeadingTemplate", "RenderFragment?", "null", "Custom heading markup overriding Heading."),
+        new("CyConfirmationPanel.Reference", "string?", "null", "Optional booking or transaction reference number."),
+        new("CyConfirmationPanel.ReferenceLabel", "string?", "null", "Label shown above Reference. Defaults to \"Your reference number\"."),
+        new("CyConfirmationPanel.Colour", "ComponentColour", "Success", "Semantic panel colour (Success, Primary, Info, Warning, Danger)."),
+        new("CyConfirmationPanel.Role", "string?", "\"status\"", "Accessible ARIA role for the panel."),
+        new("CyConfirmationPanel.Text", "CyConfirmationPanelText?", "null", "Localisable text configuration (ReferenceLabel).")
+    ];
+
+    private readonly IReadOnlyList<DemoAccessibilityChecklist.AccessibilityCriterion> _a11yItems =
+    [
+        new("Live region role", "Defaults to role=\"status\" for polite screen reader announcement."),
+        new("Heading hierarchy", "Configurable HeadingLevel (1-6) prevents skipped heading levels."),
+        new("Theme contrast", "Theme-aware contrast across light, dark, and high-contrast modes.")
+    ];
+}
