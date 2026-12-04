@@ -1,0 +1,126 @@
+@page "/data/charts"
+@namespace CymruBlazor.Demo.Pages.Components.Data
+@using CymruBlazor.Components.Data
+@using CymruBlazor.Demo.SharedComponents
+
+<CyPageHeader Title="Charts (CySparkline & CyBarChart)" Subtitle="Pure Blazor, zero-JS SVG sparklines and bar charts with accessible screen-reader tables.">
+    <Breadcrumb>
+        <CyBreadcrumb>
+            <CyBreadcrumbItem Text="Data" Href="/data" />
+            <CyBreadcrumbItem Text="Charts" />
+        </CyBreadcrumb>
+    </Breadcrumb>
+</CyPageHeader>
+
+<div class="cb-tabs" role="tablist" aria-label="@Strings.Nav.ComponentDocumentationTabs">
+    <button type="button" role="tab" id="tab-examples" aria-controls="@(_activeTab == Tab.Examples ? "panel-examples" : null)" aria-selected="@(_activeTab == Tab.Examples)" class="cb-tab-btn @(_activeTab == Tab.Examples ? "active" : "")" @onclick="() => _activeTab = Tab.Examples">@Strings.Nav.Examples</button>
+    <button type="button" role="tab" id="tab-api" aria-controls="@(_activeTab == Tab.Api ? "panel-api" : null)" aria-selected="@(_activeTab == Tab.Api)" class="cb-tab-btn @(_activeTab == Tab.Api ? "active" : "")" @onclick="() => _activeTab = Tab.Api">@Strings.Nav.Api</button>
+    <button type="button" role="tab" id="tab-accessibility" aria-controls="@(_activeTab == Tab.Accessibility ? "panel-accessibility" : null)" aria-selected="@(_activeTab == Tab.Accessibility)" class="cb-tab-btn @(_activeTab == Tab.Accessibility ? "active" : "")" @onclick="() => _activeTab = Tab.Accessibility">@Strings.Nav.Accessibility</button>
+</div>
+
+@if (_activeTab == Tab.Examples)
+{
+    <div role="tabpanel" id="panel-examples" aria-labelledby="tab-examples" tabindex="0">
+        <span class="cb-panel-caption">Preview</span>
+        <div class="cb-workbench-preview" style="justify-content: flex-start; align-items: stretch; flex-direction: column; gap: var(--cymru-space-6);">
+            <h2 style="margin: 0; font-size: 1.125rem;">1. CySparkline inside CyStatCard</h2>
+            <div style="max-inline-size: 20rem;">
+                <CyStatCard Label="Weekly Referrals" Value="1,284" Trend="CyTrend.Up" TrendText="+8.4% vs last week" TrendTone="ComponentColour.Success">
+                    <ChartContent>
+                        <CySparkline Data="_sparklineData" Variant="CySparklineVariant.Area" Colour="ComponentColour.Success" Decorative="true" />
+                    </ChartContent>
+                </CyStatCard>
+            </div>
+
+            <h2 style="margin: 0; font-size: 1.125rem;">2. CyBarChart (Vertical & Interactive)</h2>
+            <CyBarChart Data="_barData"
+                        Label="Referrals by Health Board"
+                        OnBarClick="pt => _selectedBar = pt" />
+            @if (_selectedBar is not null)
+            {
+                <p style="margin: 0;">Selected: <strong>@_selectedBar.Label</strong> (@_selectedBar.Value)</p>
+            }
+
+            <h2 style="margin: 0; font-size: 1.125rem;">3. CyBarChart (Horizontal)</h2>
+            <CyBarChart Data="_barData"
+                        Orientation="Orientation.Horizontal"
+                        Colour="ComponentColour.Info"
+                        Label="Referrals by Health Board (Horizontal)" />
+        </div>
+
+        <div class="cb-playground-panel" style="padding:0; background:none; border:none;">
+            <span class="cb-panel-caption">Code</span>
+            <CyCodeBlock Code="@GeneratedCode" Language="razor" />
+        </div>
+    </div>
+}
+else if (_activeTab == Tab.Api)
+{
+    <div role="tabpanel" id="panel-api" aria-labelledby="tab-api" tabindex="0">
+        <DemoApiTable Parameters="_apiDocs" />
+    </div>
+}
+else
+{
+    <div role="tabpanel" id="panel-accessibility" aria-labelledby="tab-accessibility" tabindex="0">
+        <DemoAccessibilityChecklist Items="_a11yItems" />
+    </div>
+}
+
+@code {
+    private enum Tab { Examples, Api, Accessibility }
+    private Tab _activeTab = Tab.Examples;
+    private CyChartDataPoint? _selectedBar;
+
+    private readonly IReadOnlyList<CyChartDataPoint> _sparklineData =
+    [
+        new("Mon", 140),
+        new("Tue", 165),
+        new("Wed", 152),
+        new("Thu", 190),
+        new("Fri", 210),
+        new("Sat", 185),
+        new("Sun", 242)
+    ];
+
+    private readonly IReadOnlyList<CyChartDataPoint> _barData =
+    [
+        new("Cardiff & Vale", 420),
+        new("Swansea Bay", 315),
+        new("Aneurin Bevan", 390),
+        new("Betsi Cadwaladr", 465),
+        new("Hywel Dda", 230)
+    ];
+
+    private string GeneratedCode => """
+        <CyStatCard Label="Weekly Referrals" Value="1,284">
+            <ChartContent>
+                <CySparkline Data="_sparklineData" Variant="CySparklineVariant.Area" Decorative="true" />
+            </ChartContent>
+        </CyStatCard>
+
+        <CyBarChart Data="_barData"
+                    Label="Referrals by Health Board"
+                    OnBarClick="pt => _selectedBar = pt" />
+        """;
+
+    private readonly IReadOnlyList<DemoApiTable.ApiParameterDoc> _apiDocs =
+    [
+        new("CySparkline.Data", "IReadOnlyList<CyChartDataPoint>?", "null", "Ordered data points to plot."),
+        new("CySparkline.Variant", "CySparklineVariant", "Line", "Line or Area."),
+        new("CySparkline.Decorative", "bool", "false", "When true, hides the SVG from assistive technology."),
+        new("CyBarChart.Data", "IReadOnlyList<CyChartDataPoint>?", "null", "Data points rendered as bars."),
+        new("CyBarChart.Orientation", "Orientation", "Vertical", "Vertical or Horizontal bar layout."),
+        new("CyBarChart.ShowDataTable", "bool", "true", "Renders a visually hidden accessible data table."),
+        new("CyBarChart.OnBarClick", "EventCallback<CyChartDataPoint>", "default", "Invoked when a bar is clicked or activated with Enter/Space."),
+        new("CyChartDataPoint.Text", "CyChartText?", "null", "Localisable default labels and empty-state text.")
+    ];
+
+    private readonly IReadOnlyList<DemoAccessibilityChecklist.AccessibilityCriterion> _a11yItems =
+    [
+        new("Screen-reader data table", "CyBarChart renders a u-sr-only table with Category and Value columns."),
+        new("Keyboard bar activation", "Interactive bars expose role=\"button\", tabindex=\"0\", and Enter/Space support."),
+        new("Decorative sparklines", "Setting Decorative=\"true\" sets aria-hidden=\"true\" when paired with a CyStatCard."),
+        new("Theme tokens", "All strokes, fills, and labels use --cymru-* semantic tokens.")
+    ];
+}

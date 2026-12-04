@@ -80,6 +80,10 @@ public partial class CyStatCard : CyLayoutComponentBase
     [Parameter]
     public CyStatCardText? Text { get; set; }
 
+    /// <summary>Optional chart or sparkline content rendered below the figure.</summary>
+    [Parameter]
+    public RenderFragment? ChartContent { get; set; }
+
     /// <inheritdoc />
     protected override string BaseCssClass => "cy-stat-card";
 

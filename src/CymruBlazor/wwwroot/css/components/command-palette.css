@@ -1,0 +1,133 @@
+@layer components;
+
+/*
+ * CymruBlazor Command Palette - CyCommandPalette
+ *
+ * Modal combobox + command list rendered inside CyDialog using semantic tokens.
+ */
+
+.cy-command-palette {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cymru-space-3);
+}
+
+.cy-command-palette__search {
+  display: flex;
+  align-items: center;
+  gap: var(--cymru-space-2);
+  padding: var(--cymru-space-2) var(--cymru-space-3);
+  border: var(--cymru-border-width-control) solid var(--cymru-color-border-strong);
+  border-radius: var(--cymru-radius-control);
+  background-color: var(--cymru-color-surface);
+}
+
+.cy-command-palette__search:focus-within {
+  outline: var(--cymru-focus-ring-width) solid var(--cymru-focus-ring-color);
+  outline-offset: var(--cymru-focus-ring-offset);
+}
+
+.cy-command-palette__search-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--cymru-color-text-muted);
+  flex-shrink: 0;
+}
+
+.cy-command-palette__input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  border: none;
+  background: transparent;
+  color: var(--cymru-color-text);
+  font: inherit;
+  outline: none;
+}
+
+.cy-command-palette__input::placeholder {
+  color: var(--cymru-color-text-muted);
+}
+
+.cy-command-palette__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-block-size: 20rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cymru-space-1);
+}
+
+.cy-command-palette__group-label {
+  padding: var(--cymru-space-2) var(--cymru-space-3) var(--cymru-space-1);
+  color: var(--cymru-color-text-muted);
+  font-size: 0.75rem;
+  font-weight: var(--cymru-font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cy-command-palette__option {
+  display: flex;
+  align-items: center;
+  gap: var(--cymru-space-3);
+  padding: var(--cymru-space-2) var(--cymru-space-3);
+  border-radius: var(--cymru-radius-control);
+  cursor: pointer;
+  color: var(--cymru-color-text);
+}
+
+.cy-command-palette__option:hover:not(.cy-command-palette__option--disabled) {
+  background-color: var(--cymru-color-surface-hover);
+}
+
+.cy-command-palette__option--active {
+  background-color: var(--cymru-color-selection);
+}
+
+.cy-command-palette__option--disabled {
+  color: var(--cymru-color-disabled-text);
+  cursor: not-allowed;
+}
+
+.cy-command-palette__option-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--cymru-color-text-muted);
+  flex-shrink: 0;
+}
+
+.cy-command-palette__option-body {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cy-command-palette__option-label {
+  font-weight: var(--cymru-font-weight-medium);
+}
+
+.cy-command-palette__option-description {
+  font-size: 0.875rem;
+  color: var(--cymru-color-text-muted);
+}
+
+.cy-command-palette__shortcut {
+  padding: var(--cymru-space-1) var(--cymru-space-2);
+  border: 1px solid var(--cymru-color-border);
+  border-radius: var(--cymru-radius-control);
+  background-color: var(--cymru-color-surface-alt);
+  color: var(--cymru-color-text-muted);
+  font-family: var(--cymru-font-family-monospace);
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.cy-command-palette__empty {
+  margin: 0;
+  padding: var(--cymru-space-6) var(--cymru-space-3);
+  color: var(--cymru-color-text-muted);
+  text-align: center;
+}

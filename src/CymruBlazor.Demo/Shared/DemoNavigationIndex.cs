@@ -92,6 +92,8 @@ public static class DemoNavigationIndex
             "A WAI-ARIA menu button with action items, section labels, dividers, and destructive styling."),
         new("Layout", "Popover", "/layouts/popover",
             "An interactive, non-modal disclosure overlay anchored to a trigger button."),
+        new("Layout", "Command Palette", "/layouts/command-palette",
+            "Modal command palette (Ctrl+K / Cmd+K) with combobox filtering and keyboard navigation."),
         new("Layout", "Toolbar", "/layouts/toolbar",
             "A grouped set of actions with a single tab stop and arrow-key navigation."),
         new("Layout", "Page", "/layouts/page",
@@ -210,6 +212,10 @@ public static class DemoNavigationIndex
             "Page navigation for a result set too large to show at once, with boundary/sibling ellipsis truncation."),
         new("Data", "Data Table", "/data/data-table",
             "A table with sorting, row selection and paging, from memory or an async provider, composed from CyTable."),
+        new("Data", "Charts", "/data/charts",
+            "Pure Blazor SVG sparklines (CySparkline) and bar charts (CyBarChart) with accessible data tables."),
+        new("Data", "Tree View", "/data/tree-view",
+            "WAI-ARIA tree view with roving tabindex, lazy loading, and single/multiple selection."),
 
         // 9. Feedback
         new("Feedback", "Overview", "/feedback",

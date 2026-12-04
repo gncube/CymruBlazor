@@ -1,0 +1,47 @@
+@namespace CymruBlazor.Components.Data
+@using CymruBlazor.Enums
+@inherits CymruBlazor.Components.Core.CyComponentBase
+
+@if (!HasData)
+{
+    <div id="@Id"
+         class="@CssClass"
+         style="@CssStyle"
+         aria-hidden="@(Decorative ? "true" : null)"
+         @attributes="AdditionalAttributes">
+        @if (!Decorative)
+        {
+            <span class="u-sr-only">@EffectiveText.EmptyData</span>
+        }
+    </div>
+}
+else
+{
+    <div id="@Id"
+         class="@CssClass"
+         style="@CssStyle"
+         @attributes="AdditionalAttributes">
+        <svg class="cy-sparkline__svg"
+             viewBox="@ViewBox"
+             width="@Width"
+             height="@Height"
+             preserveAspectRatio="none"
+             role="@(Decorative ? null : "img")"
+             aria-label="@(Decorative ? null : EffectiveAriaLabel)"
+             aria-hidden="@(Decorative ? "true" : null)"
+             focusable="false">
+            @if (!Decorative && !string.IsNullOrWhiteSpace(Title))
+            {
+                <title>@Title</title>
+            }
+            @if (Variant == CySparklineVariant.Area && !string.IsNullOrEmpty(_areaPath))
+            {
+                <path class="cy-sparkline__area" d="@_areaPath" />
+            }
+            <polyline class="cy-sparkline__line"
+                      points="@_polylinePoints"
+                      stroke-width="@StrokeWidthFormatted"
+                      fill="none" />
+        </svg>
+    </div>
+}
