@@ -70,6 +70,9 @@ public partial class CyBarChart : CyComponentBase, IHasColour
 
     private bool HasData => Data is { Count: > 0 };
 
+    private bool HasInteractiveBars =>
+        OnBarClick.HasDelegate || (Data is not null && Data.Any(p => !string.IsNullOrWhiteSpace(p.Href)));
+
     private string EffectiveAriaLabel =>
         !string.IsNullOrWhiteSpace(Label) ? Label : EffectiveText.BarChartLabel;
 

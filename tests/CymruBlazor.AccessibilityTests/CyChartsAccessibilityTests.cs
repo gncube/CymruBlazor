@@ -43,4 +43,19 @@ public sealed class CyChartsAccessibilityTests : AxeTestBase
         var result = await ScanMarkupAsync(cut.Markup, theme);
         result.Violations.ShouldBeEmpty();
     }
+
+    [Theory]
+    [InlineData("light")]
+    [InlineData("dark")]
+    [InlineData("high-contrast")]
+    public async Task Interactive_BarChart_Should_Have_No_Violations(string theme)
+    {
+        var cut = Render<CyBarChart>(p => p
+            .Add(c => c.Data, SampleData)
+            .Add(c => c.Label, "Referrals by health board")
+            .Add(c => c.OnBarClick, _ => { }));
+
+        var result = await ScanMarkupAsync(cut.Markup, theme);
+        result.Violations.ShouldBeEmpty();
+    }
 }

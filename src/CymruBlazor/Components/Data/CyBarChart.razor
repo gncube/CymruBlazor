@@ -23,7 +23,7 @@ else
          @attributes="AdditionalAttributes">
         <svg class="cy-bar-chart__svg"
              viewBox="@ViewBox"
-             role="img"
+             role="@(HasInteractiveBars ? "group" : "img")"
              aria-label="@EffectiveAriaLabel"
              focusable="false">
             @if (ShowGridlines)
