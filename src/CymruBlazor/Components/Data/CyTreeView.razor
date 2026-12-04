@@ -1,0 +1,123 @@
+@namespace CymruBlazor.Components.Data
+@typeparam TItem
+@using CymruBlazor.Components.Content
+@using CymruBlazor.Enums
+@inherits CymruBlazor.Components.Core.CyComponentBase
+
+@if (ChildContent is not null)
+{
+    <CascadingValue Value="(ITreeNodeRegistrar)this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+}
+
+@if (_roots.Count == 0)
+{
+    <div id="@Id"
+         class="@CssClass"
+         style="@CssStyle"
+         role="region"
+         aria-label="@EffectiveAriaLabel"
+         @attributes="AdditionalAttributes">
+        <p class="cy-tree__empty">@EffectiveText.EmptyText</p>
+    </div>
+}
+else
+{
+    <ul id="@Id"
+        class="@CssClass"
+        style="@CssStyle"
+        role="tree"
+        aria-label="@EffectiveAriaLabel"
+        aria-multiselectable="@(SelectionMode == CyTreeSelectionMode.Multiple ? "true" : null)"
+        @attributes="AdditionalAttributes">
+        @foreach (var root in _roots)
+        {
+            @RenderNode(root)
+        }
+    </ul>
+}
+
+@code {
+    private RenderFragment RenderNode(TreeNodeEntry entry) => __builder =>
+    {
+        var rowStyle = $"--cy-tree-level: {entry.Level - 1};";
+        var itemClass = CssBuilder.Empty
+            .AddClass("cy-tree__item")
+            .AddClass("cy-tree__item--selected", entry.IsSelected)
+            .AddClass("cy-tree__item--expanded", entry.IsExpanded)
+            .AddClass("cy-tree__item--disabled", entry.Disabled)
+            .Build();
+
+        <li @key="entry.Key"
+            id="@GetNodeDomId(entry.Key)"
+            class="@itemClass"
+            role="treeitem"
+            tabindex="@(entry.Key == _focusedKey ? "0" : "-1")"
+            aria-level="@entry.Level"
+            aria-setsize="@entry.SetSize"
+            aria-posinset="@entry.PosInSet"
+            aria-expanded="@(entry.IsExpandable ? (entry.IsExpanded ? "true" : "false") : null)"
+            aria-selected="@(SelectionMode != CyTreeSelectionMode.None ? (entry.IsSelected ? "true" : "false") : null)"
+            aria-checked="@(SelectionMode == CyTreeSelectionMode.Multiple ? (entry.IsSelected ? "true" : "false") : null)"
+            aria-disabled="@(entry.Disabled ? "true" : null)"
+            aria-busy="@(entry.IsLoading ? "true" : null)"
+            @onclick="() => HandleNodeClickAsync(entry)"
+            @onclick:stopPropagation="true"
+            @onkeydown="e => HandleKeyDownAsync(e, entry)"
+            @onkeydown:stopPropagation="true">
+            <div class="cy-tree__row" style="@rowStyle">
+                @if (entry.IsExpandable)
+                {
+                    <button type="button"
+                            class="cy-tree__toggle"
+                            tabindex="-1"
+                            aria-label="@(entry.IsExpanded ? EffectiveText.CollapseNode : EffectiveText.ExpandNode)"
+                            @onclick="() => ToggleNodeAsync(entry)"
+                            @onclick:stopPropagation="true">
+                        <svg class="cy-tree__chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                            <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>
+                }
+                else
+                {
+                    <span class="cy-tree__spacer" aria-hidden="true"></span>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(entry.Icon))
+                {
+                    <span class="cy-tree__icon" aria-hidden="true">
+                        <CyIcon Name="@entry.Icon" Size="16" />
+                    </span>
+                }
+
+                <span class="cy-tree__label">
+                    @if (ItemTemplate is not null && entry.Item is not null)
+                    {
+                        @ItemTemplate(entry.Item)
+                    }
+                    else
+                    {
+                        @entry.Text
+                    }
+                </span>
+
+                @if (entry.IsLoading)
+                {
+                    <span class="u-sr-only">@EffectiveText.LoadingChildren</span>
+                }
+            </div>
+
+            @if (entry.IsExpanded && entry.Children.Count > 0)
+            {
+                <ul role="group" class="cy-tree__group">
+                    @foreach (var child in entry.Children)
+                    {
+                        @RenderNode(child)
+                    }
+                </ul>
+            }
+        </li>
+    };
+}

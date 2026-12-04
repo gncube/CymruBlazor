@@ -1,0 +1,122 @@
+@layer components;
+
+/*
+ * CymruBlazor Tree View - CyTreeView
+ *
+ * WAI-ARIA tree with roving tabindex, indentation via --cymru-space-*,
+ * and semantic colour tokens.
+ */
+
+.cy-tree {
+  margin: 0;
+  padding: var(--cymru-space-1) 0;
+  list-style: none;
+  color: var(--cymru-color-text);
+}
+
+.cy-tree__group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cy-tree__item {
+  margin: 0;
+  padding: 0;
+  outline: none;
+}
+
+.cy-tree__row {
+  display: flex;
+  align-items: center;
+  gap: var(--cymru-space-2);
+  min-block-size: var(--cymru-space-8);
+  padding-block: var(--cymru-space-1);
+  padding-inline-end: var(--cymru-space-3);
+  padding-inline-start: calc(var(--cy-tree-level, 0) * var(--cymru-space-5) + var(--cymru-space-2));
+  border-radius: var(--cymru-radius-control);
+  cursor: pointer;
+  user-select: none;
+}
+
+.cy-tree__row:hover {
+  background-color: var(--cymru-color-surface-hover);
+}
+
+.cy-tree__item:focus-visible > .cy-tree__row {
+  outline: var(--cymru-focus-ring-width) solid var(--cymru-focus-ring-color);
+  outline-offset: calc(-1 * var(--cymru-focus-ring-offset));
+}
+
+.cy-tree__item--selected > .cy-tree__row {
+  background-color: var(--cymru-color-selection);
+  font-weight: var(--cymru-font-weight-semibold);
+}
+
+.cy-tree__item--disabled > .cy-tree__row {
+  color: var(--cymru-color-disabled-text);
+  cursor: not-allowed;
+}
+
+.cy-tree__item--disabled > .cy-tree__row:hover {
+  background-color: transparent;
+}
+
+.cy-tree__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--cymru-space-6);
+  block-size: var(--cymru-space-6);
+  padding: 0;
+  border: none;
+  border-radius: var(--cymru-radius-control);
+  background: transparent;
+  color: var(--cymru-color-text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cy-tree__toggle:hover {
+  color: var(--cymru-color-text);
+  background-color: var(--cymru-color-surface-alt);
+}
+
+.cy-tree__chevron {
+  transition: transform 0.15s ease;
+}
+
+.cy-tree__item--expanded > .cy-tree__row .cy-tree__chevron {
+  transform: rotate(90deg);
+}
+
+.cy-tree__spacer {
+  display: inline-block;
+  inline-size: var(--cymru-space-6);
+  flex-shrink: 0;
+}
+
+.cy-tree__icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--cymru-color-text-muted);
+  flex-shrink: 0;
+}
+
+.cy-tree__label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.cy-tree__empty {
+  margin: 0;
+  padding: var(--cymru-space-4);
+  color: var(--cymru-color-text-muted);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cy-tree__chevron {
+    transition: none;
+  }
+}

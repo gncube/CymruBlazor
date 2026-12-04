@@ -59,6 +59,13 @@
             {
                 <p class="cy-stat-card__description">@Description</p>
             }
+
+            @if (ChartContent is not null)
+            {
+                <div class="cy-stat-card__chart">
+                    @ChartContent
+                </div>
+            }
         }
     </text>;
 }

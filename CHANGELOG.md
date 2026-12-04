@@ -8,6 +8,29 @@ see `CONTRIBUTING.md` for the release process.
 Full detail for every release is also available as auto-generated
 [GitHub Releases](https://github.com/gncube/CymruBlazor/releases).
 
+## [2.6.0] - 2026-12-04
+
+Minor release introducing pure-Blazor zero-JS SVG charts (`CySparkline`, `CyBarChart`), a WAI-ARIA tree view (`CyTreeView`), and a modal command palette (`CyCommandPalette`).
+
+### Added
+
+- **`CySparkline` & `CyBarChart`** (`Data`):
+  - Added `CyChartDataPoint` (`Label`, `Value`, optional `Colour`, `Href`, `Metadata`), `CySparklineVariant` (`Line`, `Area`), and `CyChartText` localisation record.
+  - Added `CySparkline` (`CyComponentBase`, `IHasColour`) with normalised SVG `<polyline>` / `<path>` geometry, optional `<title>`, `Decorative` toggle, and `CyStatCard.ChartContent` integration slot.
+  - Added `CyBarChart` (`CyComponentBase`, `IHasColour`) with vertical/horizontal orientation, responsive `viewBox`, optional gridlines and value labels, `OnBarClick` / `Href` activation, and a `u-sr-only` accessible data table.
+  - Added `wwwroot/css/components/charts.css` imported in `cymrublazor.css`.
+- **`CyTreeView<TItem>` & `CyTreeNode`** (`Data`):
+  - Added `CyTreeView<TItem>`, `CyTreeNode`, `CyTreeSelectionMode` (`None`, `Single`, `Multiple`), `CyTreeToggleEventArgs<TItem>`, and `CyTreeViewText` localisation record.
+  - Supports both declarative `<CyTreeNode>` children and data-bound `Items` with `ChildrenSelector`, `HasChildrenSelector`, and async `OnLoadChildren`.
+  - Implements WAI-ARIA tree semantics (`role="tree"`, `role="treeitem"`, `role="group"`, `aria-checked` in multiple selection mode) and full keyboard navigation (`ArrowUp`/`ArrowDown`/`ArrowLeft`/`ArrowRight`/`Home`/`End`/`Enter`/`Space`) with roving `tabindex`.
+  - Added `wwwroot/css/components/tree-view.css` with `--cymru-space-*` indentation, focus rings, and `prefers-reduced-motion` chevron rotation.
+- **`CyCommandPalette`** (`Layout`):
+  - Extended `wwwroot/js/cymru-overlay.js` with `registerCommandPaletteShortcut` and `unregisterCommandPaletteShortcut` (`Ctrl+K` / `Cmd+K`, ignoring editable elements).
+  - Added `CyCommandPalette` wrapping `CyDialog` with `Open`/`OpenChanged`, `Items` + sync/async `SearchProvider`, declarative `CyCommandGroup` / `CyCommandItem` children, `ArrowUp`/`ArrowDown`/`Home`/`End`/`Enter` keyboard navigation, `CyLiveRegion` result announcements, and `CyCommandPaletteText` localisation.
+  - Added `wwwroot/css/components/command-palette.css` imported in `cymrublazor.css`.
+- **Demo Documentation** (`Demo`):
+  - Added interactive demo pages for Charts (`/data/charts`), Tree View (`/data/tree-view`), and Command Palette (`/layouts/command-palette`) in `DemoNavigationIndex.cs`.
+
 ## [2.5.0] - 2026-12-02
 
 Minor release introducing `CyPopover`, `CyDropdownMenu`, `CyDataTable` column chooser and declarative row actions, and `CyDatePicker`.

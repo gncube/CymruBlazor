@@ -1,0 +1,124 @@
+@namespace CymruBlazor.Components.Data
+@using CymruBlazor.Enums
+@inherits CymruBlazor.Components.Core.CyComponentBase
+
+@if (!HasData)
+{
+    <div id="@Id"
+         class="@CssClass"
+         style="@CssStyle"
+         role="region"
+         aria-label="@EffectiveAriaLabel"
+         @attributes="AdditionalAttributes">
+        <p class="cy-chart__empty">@EffectiveText.EmptyData</p>
+    </div>
+}
+else
+{
+    <div id="@Id"
+         class="@CssClass"
+         style="@CssStyle"
+         role="region"
+         aria-label="@EffectiveAriaLabel"
+         @attributes="AdditionalAttributes">
+        <svg class="cy-bar-chart__svg"
+             viewBox="@ViewBox"
+             role="img"
+             aria-label="@EffectiveAriaLabel"
+             focusable="false">
+            @if (ShowGridlines)
+            {
+                <g class="cy-bar-chart__grid" aria-hidden="true">
+                    @foreach (var line in _gridlines)
+                    {
+                        <line class="cy-bar-chart__gridline"
+                              x1="@FormatSvg(line.X1)"
+                              y1="@FormatSvg(line.Y1)"
+                              x2="@FormatSvg(line.X2)"
+                              y2="@FormatSvg(line.Y2)" />
+                    }
+                    <line class="cy-bar-chart__baseline"
+                          x1="@FormatSvg(_baseline.X1)"
+                          y1="@FormatSvg(_baseline.Y1)"
+                          x2="@FormatSvg(_baseline.X2)"
+                          y2="@FormatSvg(_baseline.Y2)" />
+                </g>
+            }
+
+            @foreach (var bar in _bars)
+            {
+                @if (!string.IsNullOrWhiteSpace(bar.Point.Href))
+                {
+                    <a href="@bar.Point.Href"
+                       class="cy-bar-chart__bar-group cy-bar-chart__bar-group--interactive"
+                       aria-label="@GetBarAriaLabel(bar.Point)">
+                        <rect class="@GetBarCssClass(bar.Point)"
+                              x="@FormatSvg(bar.X)"
+                              y="@FormatSvg(bar.Y)"
+                              width="@FormatSvg(bar.Width)"
+                              height="@FormatSvg(bar.Height)"
+                              rx="2" />
+                    </a>
+                }
+                else if (OnBarClick.HasDelegate)
+                {
+                    <g class="cy-bar-chart__bar-group cy-bar-chart__bar-group--interactive"
+                       role="button"
+                       tabindex="0"
+                       aria-label="@GetBarAriaLabel(bar.Point)"
+                       @onclick="() => HandleBarClickAsync(bar.Point)"
+                       @onkeydown="e => HandleBarKeyDownAsync(e, bar.Point)">
+                        <rect class="@GetBarCssClass(bar.Point)"
+                              x="@FormatSvg(bar.X)"
+                              y="@FormatSvg(bar.Y)"
+                              width="@FormatSvg(bar.Width)"
+                              height="@FormatSvg(bar.Height)"
+                              rx="2" />
+                    </g>
+                }
+                else
+                {
+                    <g class="cy-bar-chart__bar-group">
+                        <rect class="@GetBarCssClass(bar.Point)"
+                              x="@FormatSvg(bar.X)"
+                              y="@FormatSvg(bar.Y)"
+                              width="@FormatSvg(bar.Width)"
+                              height="@FormatSvg(bar.Height)"
+                              rx="2">
+                            <title>@GetBarAriaLabel(bar.Point)</title>
+                        </rect>
+                    </g>
+                }
+
+                @if (ShowValueLabels)
+                {
+                    @RenderSvgText("cy-bar-chart__value", bar.ValueLabelX, bar.ValueLabelY, bar.ValueTextAnchor, FormatValue(bar.Point.Value))
+                }
+
+                @RenderSvgText("cy-bar-chart__axis-label", bar.AxisLabelX, bar.AxisLabelY, bar.AxisTextAnchor, bar.Point.Label)
+            }
+        </svg>
+
+        @if (ShowDataTable)
+        {
+            <table class="u-sr-only">
+                <caption>@EffectiveAriaLabel</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@EffectiveText.CategoryHeader</th>
+                        <th scope="col">@EffectiveText.ValueHeader</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var point in Data!)
+                    {
+                        <tr>
+                            <td>@point.Label</td>
+                            <td>@FormatValue(point.Value)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+}

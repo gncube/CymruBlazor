@@ -427,3 +427,47 @@ export function releaseBackgroundInert(token) {
   inertStacks.delete(token);
   inerted.forEach((el) => el.removeAttribute("inert"));
 }
+
+// -------------------------------------------------- 6. command palette shortcut
+
+const shortcutHandlers = new Map();
+
+function isEditableElement(target) {
+  if (!(target instanceof Element)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return Boolean(target.closest("[contenteditable]:not([contenteditable='false'])"));
+}
+
+/**
+ * Registers a global Ctrl+K / Cmd+K shortcut that invokes `ToggleFromShortcutAsync`
+ * on `dotNetRef`, ignoring keystrokes inside editable elements. Returns a token
+ * for `unregisterCommandPaletteShortcut`.
+ */
+export function registerCommandPaletteShortcut(dotNetRef) {
+  if (!dotNetRef) return 0;
+
+  const token = nextToken++;
+  const onKeyDown = (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    if (event.key.toLowerCase() !== "k") return;
+    if (isEditableElement(event.target)) return;
+
+    event.preventDefault();
+    dotNetRef.invokeMethodAsync("ToggleFromShortcutAsync").catch(() => {});
+  };
+
+  document.addEventListener("keydown", onKeyDown);
+  shortcutHandlers.set(token, onKeyDown);
+  return token;
+}
+
+/** Unregisters a previously registered command palette global shortcut. */
+export function unregisterCommandPaletteShortcut(token) {
+  const handler = shortcutHandlers.get(token);
+  if (!handler) return;
+
+  document.removeEventListener("keydown", handler);
+  shortcutHandlers.delete(token);
+}

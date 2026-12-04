@@ -95,6 +95,9 @@
 @import "components/popover.css" layer(components);
 @import "components/dropdown-menu.css" layer(components);
 @import "components/date-picker.css" layer(components);
+@import "components/charts.css" layer(components);
+@import "components/tree-view.css" layer(components);
+@import "components/command-palette.css" layer(components);
 
 /* ==========================================================================
    Utilities

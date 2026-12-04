@@ -1,0 +1,123 @@
+@page "/data/tree-view"
+@namespace CymruBlazor.Demo.Pages.Components.Data
+@using CymruBlazor.Components.Data
+@using CymruBlazor.Demo.SharedComponents
+
+<CyPageHeader Title="CyTreeView" Subtitle="WAI-ARIA tree view with roving tabindex, declarative or data-bound nodes, lazy loading, and single/multiple selection.">
+    <Breadcrumb>
+        <CyBreadcrumb>
+            <CyBreadcrumbItem Text="Data" Href="/data" />
+            <CyBreadcrumbItem Text="CyTreeView" />
+        </CyBreadcrumb>
+    </Breadcrumb>
+</CyPageHeader>
+
+<div class="cb-tabs" role="tablist" aria-label="@Strings.Nav.ComponentDocumentationTabs">
+    <button type="button" role="tab" id="tab-examples" aria-controls="@(_activeTab == Tab.Examples ? "panel-examples" : null)" aria-selected="@(_activeTab == Tab.Examples)" class="cb-tab-btn @(_activeTab == Tab.Examples ? "active" : "")" @onclick="() => _activeTab = Tab.Examples">@Strings.Nav.Examples</button>
+    <button type="button" role="tab" id="tab-api" aria-controls="@(_activeTab == Tab.Api ? "panel-api" : null)" aria-selected="@(_activeTab == Tab.Api)" class="cb-tab-btn @(_activeTab == Tab.Api ? "active" : "")" @onclick="() => _activeTab = Tab.Api">@Strings.Nav.Api</button>
+    <button type="button" role="tab" id="tab-accessibility" aria-controls="@(_activeTab == Tab.Accessibility ? "panel-accessibility" : null)" aria-selected="@(_activeTab == Tab.Accessibility)" class="cb-tab-btn @(_activeTab == Tab.Accessibility ? "active" : "")" @onclick="() => _activeTab = Tab.Accessibility">@Strings.Nav.Accessibility</button>
+</div>
+
+@if (_activeTab == Tab.Examples)
+{
+    <div role="tabpanel" id="panel-examples" aria-labelledby="tab-examples" tabindex="0">
+        <span class="cb-panel-caption">Preview</span>
+        <div class="cb-workbench-preview" style="justify-content: flex-start; align-items: stretch; flex-direction: column; gap: var(--cymru-space-6);">
+            <h2 style="margin: 0; font-size: 1.125rem;">1. Data-Bound Tree (Single Selection)</h2>
+            <CyTreeView TItem="OrgUnit"
+                        Items="_orgTree"
+                        KeySelector="x => x.Id"
+                        TextSelector="x => x.Name"
+                        ChildrenSelector="x => x.Children"
+                        ExpandedKeys="_expandedKeys"
+                        @bind-SelectedItem="_selectedUnit"
+                        Label="NHS Wales Organisations" />
+            @if (_selectedUnit is not null)
+            {
+                <p style="margin: 0;">Selected: <strong>@_selectedUnit.Name</strong></p>
+            }
+
+            <h2 style="margin: 0; font-size: 1.125rem;">2. Multiple Selection (aria-checked)</h2>
+            <CyTreeView TItem="OrgUnit"
+                        Items="_orgTree"
+                        KeySelector="x => x.Id"
+                        TextSelector="x => x.Name"
+                        ChildrenSelector="x => x.Children"
+                        SelectionMode="CyTreeSelectionMode.Multiple"
+                        @bind-SelectedItems="_selectedUnits"
+                        Label="Select systems" />
+            <p style="margin: 0;">Selected count: @_selectedUnits.Count</p>
+        </div>
+
+        <div class="cb-playground-panel" style="padding:0; background:none; border:none;">
+            <span class="cb-panel-caption">Code</span>
+            <CyCodeBlock Code="@GeneratedCode" Language="razor" />
+        </div>
+    </div>
+}
+else if (_activeTab == Tab.Api)
+{
+    <div role="tabpanel" id="panel-api" aria-labelledby="tab-api" tabindex="0">
+        <DemoApiTable Parameters="_apiDocs" />
+    </div>
+}
+else
+{
+    <div role="tabpanel" id="panel-accessibility" aria-labelledby="tab-accessibility" tabindex="0">
+        <DemoAccessibilityChecklist Items="_a11yItems" />
+    </div>
+}
+
+@code {
+    private enum Tab { Examples, Api, Accessibility }
+    private Tab _activeTab = Tab.Examples;
+
+    private sealed record OrgUnit(string Id, string Name, IReadOnlyList<OrgUnit>? Children = null);
+
+    private readonly IReadOnlyList<OrgUnit> _orgTree =
+    [
+        new("dhcw", "Digital Health and Care Wales",
+        [
+            new("wcp", "Welsh Clinical Portal"),
+            new("wncr", "Welsh Nursing Care Record"),
+            new("nadex", "NADEX Directory")
+        ]),
+        new("phw", "Public Health Wales",
+        [
+            new("screening", "Screening Division")
+        ])
+    ];
+
+    private readonly string[] _expandedKeys = ["dhcw"];
+    private OrgUnit? _selectedUnit;
+    private IReadOnlyList<OrgUnit> _selectedUnits = [];
+
+    private string GeneratedCode => """
+        <CyTreeView TItem="OrgUnit"
+                    Items="_orgTree"
+                    KeySelector="x => x.Id"
+                    TextSelector="x => x.Name"
+                    ChildrenSelector="x => x.Children"
+                    @bind-SelectedItem="_selectedUnit"
+                    Label="NHS Wales Organisations" />
+        """;
+
+    private readonly IReadOnlyList<DemoApiTable.ApiParameterDoc> _apiDocs =
+    [
+        new("CyTreeView.Items", "IReadOnlyList<TItem>?", "null", "Root items for data-bound mode."),
+        new("CyTreeView.ChildrenSelector", "Func<TItem, IEnumerable<TItem>?>?", "null", "Returns child items for a node."),
+        new("CyTreeView.OnLoadChildren", "Func<TItem, Task<IEnumerable<TItem>>>?", "null", "Async loader invoked when expanding a lazy node."),
+        new("CyTreeView.SelectionMode", "CyTreeSelectionMode", "Single", "None, Single, or Multiple."),
+        new("CyTreeView.SelectedItem", "TItem?", "null", "Two-way bound selected item in Single mode."),
+        new("CyTreeView.SelectedItems", "IReadOnlyList<TItem>?", "null", "Two-way bound selected items in Multiple mode."),
+        new("CyTreeView.Text", "CyTreeViewText?", "null", "Localisable phrase overrides.")
+    ];
+
+    private readonly IReadOnlyList<DemoAccessibilityChecklist.AccessibilityCriterion> _a11yItems =
+    [
+        new("WAI-ARIA Tree pattern", "Uses role=\"tree\", role=\"treeitem\", role=\"group\", aria-level, aria-setsize, and aria-posinset."),
+        new("Roving tabindex", "Single tab stop in the tree; ArrowUp/ArrowDown/ArrowLeft/ArrowRight/Home/End move focus."),
+        new("Multi-select semantics", "Sets aria-multiselectable=\"true\" and aria-checked on each treeitem in Multiple mode."),
+        new("Reduced motion", "Chevron rotation respects prefers-reduced-motion: reduce.")
+    ];
+}

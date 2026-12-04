@@ -1,0 +1,124 @@
+@layer components;
+
+/*
+ * CymruBlazor Charts - CySparkline & CyBarChart
+ *
+ * Pure Blazor, zero-JS SVG data visualisations using semantic tokens so light,
+ * dark, and high-contrast themes follow automatically.
+ */
+
+.cy-sparkline {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  color: var(--cymru-color-primary);
+}
+
+.cy-sparkline--primary { color: var(--cymru-color-primary); }
+.cy-sparkline--secondary { color: var(--cymru-color-secondary); }
+.cy-sparkline--tertiary { color: var(--cymru-color-brand-accent); }
+.cy-sparkline--success { color: var(--cymru-color-success); }
+.cy-sparkline--warning { color: var(--cymru-color-warning); }
+.cy-sparkline--danger { color: var(--cymru-color-danger); }
+.cy-sparkline--info { color: var(--cymru-color-info); }
+.cy-sparkline--neutral { color: var(--cymru-color-text-muted); }
+
+.cy-sparkline__svg {
+  display: block;
+  overflow: visible;
+}
+
+.cy-sparkline__line {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.cy-sparkline__area {
+  fill: currentColor;
+  fill-opacity: 0.16;
+  stroke: none;
+}
+
+.cy-stat-card__chart {
+  margin-block-start: var(--cymru-space-2);
+}
+
+/* CyBarChart */
+.cy-bar-chart {
+  display: block;
+  inline-size: 100%;
+  color: var(--cymru-color-text);
+}
+
+.cy-bar-chart__svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.cy-bar-chart__gridline {
+  stroke: var(--cymru-color-border);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.cy-bar-chart__baseline {
+  stroke: var(--cymru-color-border-strong);
+  stroke-width: 1.5;
+}
+
+.cy-bar-chart__bar {
+  fill: var(--cymru-color-primary);
+  transition: opacity 0.15s ease;
+}
+
+.cy-bar-chart__bar--primary { fill: var(--cymru-color-primary); }
+.cy-bar-chart__bar--secondary { fill: var(--cymru-color-secondary); }
+.cy-bar-chart__bar--tertiary { fill: var(--cymru-color-brand-accent); }
+.cy-bar-chart__bar--success { fill: var(--cymru-color-success); }
+.cy-bar-chart__bar--warning { fill: var(--cymru-color-warning); }
+.cy-bar-chart__bar--danger { fill: var(--cymru-color-danger); }
+.cy-bar-chart__bar--info { fill: var(--cymru-color-info); }
+.cy-bar-chart__bar--neutral { fill: var(--cymru-color-text-muted); }
+
+.cy-bar-chart__bar-group--interactive {
+  cursor: pointer;
+}
+
+.cy-bar-chart__bar-group--interactive:hover .cy-bar-chart__bar {
+  opacity: 0.85;
+}
+
+.cy-bar-chart__bar-group--interactive:focus-visible {
+  outline: var(--cymru-focus-ring-width) solid var(--cymru-focus-ring-color);
+  outline-offset: var(--cymru-focus-ring-offset);
+}
+
+.cy-bar-chart__value {
+  fill: var(--cymru-color-text);
+  font-size: 0.75rem;
+  font-weight: var(--cymru-font-weight-medium);
+}
+
+.cy-bar-chart__axis-label {
+  fill: var(--cymru-color-text-muted);
+  font-size: 0.75rem;
+}
+
+.cy-chart__empty {
+  margin: 0;
+  padding: var(--cymru-space-4);
+  color: var(--cymru-color-text-muted);
+  text-align: center;
+  border: 1px dashed var(--cymru-color-border);
+  border-radius: var(--cymru-radius-control);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cy-bar-chart__bar {
+    transition: none;
+  }
+}

@@ -1,0 +1,119 @@
+@namespace CymruBlazor.Components.Layout
+@using CymruBlazor.Components.Accessibility
+@using CymruBlazor.Components.Content
+@using CymruBlazor.Enums
+@inherits CymruBlazor.Components.Core.CyComponentBase
+
+@if (ChildContent is not null)
+{
+    <CascadingValue Value="(ICommandPaletteRegistrar)this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+}
+
+<CyDialog Open="@Open"
+          OpenChanged="HandleDialogOpenChangedAsync"
+          Title="@EffectiveTitle"
+          Dismissible="true"
+          CloseOnBackdropClick="true"
+          CloseLabel="@EffectiveText.CloseLabel"
+          Size="ComponentSize.Medium"
+          Class="@DialogCssClass">
+    <div id="@Id"
+         class="@CssClass"
+         style="@CssStyle"
+         @attributes="AdditionalAttributes">
+        <div class="cy-command-palette__search">
+            <span class="cy-command-palette__search-icon" aria-hidden="true">
+                <CyIcon Name="search" Size="18" />
+            </span>
+            <input type="text"
+                   class="cy-command-palette__input"
+                   role="combobox"
+                   aria-expanded="true"
+                   aria-controls="@ListboxId"
+                   aria-activedescendant="@ActiveOptionDomId"
+                   aria-autocomplete="list"
+                   aria-label="@EffectiveText.SearchLabel"
+                   placeholder="@EffectivePlaceholder"
+                   value="@_query"
+                   autofocus
+                   @oninput="HandleInputAsync"
+                   @onkeydown="HandleKeyDownAsync" />
+        </div>
+
+        @if (_filteredItems.Count == 0)
+        {
+            <p class="cy-command-palette__empty" role="status">@EffectiveText.EmptyResults</p>
+        }
+        else
+        {
+            <ul id="@ListboxId"
+                class="cy-command-palette__list"
+                role="listbox"
+                aria-label="@EffectiveTitle">
+                @{
+                    string? currentGroup = null;
+                    for (var i = 0; i < _filteredItems.Count; i++)
+                    {
+                        var index = i;
+                        var item = _filteredItems[i];
+                        var isActive = index == _activeIndex;
+
+                        if (!string.IsNullOrWhiteSpace(item.Group) &&
+                            !string.Equals(item.Group, currentGroup, StringComparison.Ordinal))
+                        {
+                            currentGroup = item.Group;
+                            <li role="presentation" class="cy-command-palette__group-label">
+                                @currentGroup
+                            </li>
+                        }
+
+                        var optionClass = CssBuilder.Empty
+                            .AddClass("cy-command-palette__option")
+                            .AddClass("cy-command-palette__option--active", isActive)
+                            .AddClass("cy-command-palette__option--disabled", item.Disabled)
+                            .Build();
+
+                        <li @key="item.Id"
+                            id="@GetOptionDomId(index)"
+                            class="@optionClass"
+                            role="option"
+                            aria-selected="@(isActive ? "true" : "false")"
+                            aria-disabled="@(item.Disabled ? "true" : null)"
+                            @onclick="() => ExecuteItemAsync(item)">
+                            @if (!string.IsNullOrWhiteSpace(item.Icon))
+                            {
+                                <span class="cy-command-palette__option-icon" aria-hidden="true">
+                                    <CyIcon Name="@item.Icon" Size="16" />
+                                </span>
+                            }
+                            <span class="cy-command-palette__option-body">
+                                <span class="cy-command-palette__option-label">@item.Label</span>
+                                @if (!string.IsNullOrWhiteSpace(item.Description))
+                                {
+                                    <span class="cy-command-palette__option-description">@item.Description</span>
+                                }
+                            </span>
+                            @if (!string.IsNullOrWhiteSpace(item.Shortcut))
+                            {
+                                <kbd class="cy-command-palette__shortcut">@item.Shortcut</kbd>
+                            }
+                        </li>
+                    }
+                }
+            </ul>
+        }
+
+        @if (HasLiveRegionService)
+        {
+            <CyLiveRegion @ref="_liveRegion" />
+        }
+        else
+        {
+            <div class="u-sr-only" role="status" aria-live="polite" aria-atomic="true">
+                @_announcement
+            </div>
+        }
+    </div>
+</CyDialog>
