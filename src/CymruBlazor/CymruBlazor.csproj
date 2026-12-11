@@ -3,11 +3,11 @@
   <PropertyGroup>
     <!-- Target -->
     <TargetFramework>net10.0</TargetFramework>
-    <Version>2.3.1</Version>
+    <Version>2.6.0</Version>
 
     <!-- Ensure AssemblyVersion reflects minor releases to prevent WebAssembly typeref binding to stale cached assemblies -->
-    <AssemblyVersion>2.3.0.0</AssemblyVersion>
-    <FileVersion>2.3.1.0</FileVersion>
+    <AssemblyVersion>2.6.0.0</AssemblyVersion>
+    <FileVersion>2.6.0.0</FileVersion>
     <Deterministic>true</Deterministic>
 
     <!-- Generate unique bundle fingerprint on static assets -->
@@ -128,13 +128,13 @@
   -->
   <!--
     MinVer pins AssemblyVersion to $(MinVerMajor).0.0.0 by default.
-    Ensure AssemblyVersion tracks $(MinVerMajor).$(MinVerMinor).0.0 (or 2.3.0.0)
+    Ensure AssemblyVersion tracks $(MinVerMajor).$(MinVerMinor).0.0 (or 2.6.0.0)
     to prevent WebAssembly typeref binding issues on minor releases.
   -->
   <Target Name="TrackMinorAssemblyVersion" AfterTargets="MinVer" BeforeTargets="GetAssemblyVersion;CoreCompile">
     <PropertyGroup>
       <AssemblyVersion Condition="'$(MinVerMajor)' != '' and '$(MinVerMinor)' != ''">$(MinVerMajor).$(MinVerMinor).0.0</AssemblyVersion>
-      <AssemblyVersion Condition="'$(AssemblyVersion)' == '' or '$(AssemblyVersion)' == '2.0.0.0'">2.3.0.0</AssemblyVersion>
+      <AssemblyVersion Condition="'$(AssemblyVersion)' == '' or '$(AssemblyVersion)' == '2.0.0.0'">2.6.0.0</AssemblyVersion>
     </PropertyGroup>
   </Target>
 

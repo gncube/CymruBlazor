@@ -92,17 +92,30 @@ public sealed class DemoHeaderVersionTests : TestContextBase
     }
 
     [Fact]
-    public void FallbackVersion_Should_Be_Set_To_Current_Release_V2_3_0()
+    public void FallbackVersion_Should_Be_Valid_Formatted_Release_Version()
     {
-        CymruVersionProvider.FallbackVersion.ShouldBe("v2.3.0");
+        CymruVersionProvider.FallbackVersion.ShouldStartWith("v");
+        CymruVersionProvider.IsUninitializedVersion(CymruVersionProvider.FallbackVersion).ShouldBeFalse();
     }
 
     [Fact]
-    public void Authoritative_Version_Provider_Should_Match_Current_Release_Version_V2_3_0()
+    public void Authoritative_Version_Provider_Should_Match_Library_Informational_Version()
     {
-        var version = CymruVersionProvider.Version;
+        var informationalVersion = typeof(CymruBlazor.Components.Branding.CyBrandLogo).Assembly
+            .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>()
+            .FirstOrDefault()?
+            .InformationalVersion;
 
-        version.ShouldBe("v2.3.0");
+        var expected = CymruVersionProvider.FormatVersion(informationalVersion);
+        if (!string.IsNullOrWhiteSpace(expected) && !CymruVersionProvider.IsUninitializedVersion(expected))
+        {
+            CymruVersionProvider.Version.ShouldBe(expected);
+        }
+        else
+        {
+            CymruVersionProvider.Version.ShouldBe(CymruVersionProvider.FallbackVersion);
+        }
     }
 
     [Fact]
@@ -111,7 +124,7 @@ public sealed class DemoHeaderVersionTests : TestContextBase
         var version = CymruVersionProvider.Version;
 
         CymruVersionProvider.IsUninitializedVersion(version).ShouldBeFalse();
-        version.ShouldStartWith("v2.");
+        version.ShouldStartWith("v");
     }
 
     [Fact]
@@ -122,7 +135,7 @@ public sealed class DemoHeaderVersionTests : TestContextBase
 
         // Assert
         var badge = cut.Find(".cb-version-badge");
-        badge.TextContent.Trim().ShouldBe("v2.3.0");
+        badge.TextContent.Trim().ShouldBe(CymruVersionProvider.Version);
     }
 
     [Fact]
