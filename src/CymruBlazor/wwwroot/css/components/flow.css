@@ -31,15 +31,22 @@
 
 .cy-stepper__item {
   position: relative;
-  flex: 1 1 0;
+  display: flex;
+  align-items: flex-start;
+  flex: 1 1 auto;
   min-inline-size: 0;
 }
 
+.cy-stepper__item:last-child {
+  flex: 0 1 auto;
+}
+
 .cy-stepper__step {
-  display: flex;
+  display: inline-flex;
+  flex: 0 1 auto;
   align-items: flex-start;
   gap: var(--cymru-space-3);
-  inline-size: 100%;
+  max-inline-size: 100%;
   min-block-size: 2.75rem;
   padding: var(--cymru-space-2);
   border: 0;
@@ -101,14 +108,14 @@ a.cy-stepper__step:focus-visible {
   font-size: var(--cymru-font-size-sm);
 }
 
-/* Connector between markers (decorative). */
+/* Connector between steps (decorative), placed in the flex track after each step so it never crosses label text. */
 .cy-stepper__item:not(:last-child)::after {
   content: "";
-  position: absolute;
-  inset-block-start: 1.5rem;
-  inset-inline-start: calc(var(--cymru-space-2) + 2.5rem);
-  inset-inline-end: calc(-1 * var(--cymru-space-2));
+  flex: 1 1 0.75rem;
+  min-inline-size: 0.75rem;
   block-size: var(--cymru-border-width-thick);
+  margin-block-start: calc(var(--cymru-space-2) + 1rem - (var(--cymru-border-width-thick) / 2));
+  margin-inline: var(--cymru-space-2);
   background-color: var(--cymru-color-border);
   pointer-events: none;
 }
@@ -156,19 +163,24 @@ a.cy-stepper__step:focus-visible {
 }
 
 .cy-stepper--vertical .cy-stepper__item {
+  display: block;
   flex: 0 0 auto;
 }
 
 .cy-stepper--vertical .cy-stepper__item:not(:last-child)::after {
+  position: absolute;
   inset-block-start: 2.75rem;
   inset-block-end: calc(-1 * var(--cymru-space-2));
   inset-inline-start: calc(var(--cymru-space-2) + 1rem - (var(--cymru-border-width-thick) / 2));
   inset-inline-end: auto;
   inline-size: var(--cymru-border-width-thick);
   block-size: auto;
+  margin: 0;
 }
 
 .cy-stepper--vertical .cy-stepper__step {
+  display: flex;
+  inline-size: 100%;
   padding-block-end: var(--cymru-space-5);
 }
 
