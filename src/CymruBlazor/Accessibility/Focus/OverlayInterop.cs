@@ -35,12 +35,6 @@ internal sealed class DialogInteropOptions
     public bool CloseOnBackdropClick { get; set; }
 
     public DialogInteropOptions() { }
-
-    public DialogInteropOptions(bool dismissible, bool closeOnBackdropClick)
-    {
-        Dismissible = dismissible;
-        CloseOnBackdropClick = closeOnBackdropClick;
-    }
 }
 
 /// <summary>
