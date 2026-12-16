@@ -88,7 +88,16 @@
                         aria-selected="@(selected ? "true" : "false")"
                         aria-disabled="@(option.Disabled ? "true" : null)"
                         @onclick="() => _core.SelectAsync(option)">
-                        <span class="cy-combobox__option-text">@option.Text</span>
+                        <span class="cy-combobox__option-text">
+                            @if (OptionTemplate is not null)
+                            {
+                                @OptionTemplate(option)
+                            }
+                            else
+                            {
+                                @option.Text
+                            }
+                        </span>
                         @if (selected)
                         {
                             <CyIcon Name="check" Size="16" />

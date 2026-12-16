@@ -196,6 +196,35 @@ public sealed class AuthoringWorkflowAcceptanceTests : CymruTestContext
     }
 
     [Fact]
+    public void TerminologySelection_MultiCombobox_Supports_OptionTemplate_For_Coded_Metadata()
+    {
+        IEnumerable<string> selected = [];
+        var items = new[]
+        {
+            new CyOption<string>("HP:0001250", "Seizure"),
+            new CyOption<string>("HP:0001263", "Global developmental delay")
+        };
+
+        var cut = Render<CyMultiCombobox<string>>(p => p
+            .Add(x => x.Label, "HPO phenotypes")
+            .Add(x => x.Value, selected)
+            .Add(x => x.ValueChanged, EventCallback.Factory.Create<IEnumerable<string>>(this, v => selected = v))
+            .Add(x => x.ValueExpression, () => selected)
+            .Add(x => x.Items, items)
+            .Add(x => x.OptionTemplate, (CyOption<string> opt) => builder =>
+            {
+                builder.OpenElement(0, "span");
+                builder.AddAttribute(1, "data-code", opt.Value);
+                builder.AddContent(2, $"{opt.Text} [{opt.Value}]");
+                builder.CloseElement();
+            }));
+
+        cut.Find("input[role='combobox']").Input("Seizure");
+        cut.ShouldHaveNoMarkupProblems();
+        cut.Find("[role='option'] span[data-code='HP:0001250']").TextContent.ShouldBe("Seizure [HP:0001250]");
+    }
+
+    [Fact]
     public void DocumentUpload_CyFileUpload_Exposes_Accessible_Limits_And_Accepts_Upload_Callback()
     {
         var cut = Render<CyFileUpload>(p => p
