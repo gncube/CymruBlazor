@@ -274,8 +274,8 @@ An eligibility or branching rule editor using `CyRuleBuilder` with live summary 
     private bool _showIssues;
     private readonly IReadOnlyList<CyRuleField> _ruleFields =
     [
-        CyRuleField.Number("age", "Patient age"),
-        CyRuleField.Boolean("consent", "Consent recorded")
+        new() { Key = "age", Label = "Patient age", Type = CyRuleFieldType.Number },
+        new() { Key = "consent", Label = "Consent recorded", Type = CyRuleFieldType.Boolean }
     ];
 }
 ```
