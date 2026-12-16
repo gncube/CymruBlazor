@@ -226,7 +226,7 @@ public partial class CyDialog : CyLayoutComponentBase, IHasSize, IAsyncDisposabl
             "showDialog",
             _dialog,
             _selfReference,
-            new DialogInteropOptions(Dismissible, CloseOnBackdropClick));
+            new DialogInteropOptions { Dismissible = Dismissible, CloseOnBackdropClick = CloseOnBackdropClick });
 
         _lastDismissible = Dismissible;
         _lastCloseOnBackdropClick = CloseOnBackdropClick;
@@ -242,7 +242,7 @@ public partial class CyDialog : CyLayoutComponentBase, IHasSize, IAsyncDisposabl
             await _module.InvokeVoidAsync(
                 "updateDialog",
                 _token,
-                new DialogInteropOptions(Dismissible, CloseOnBackdropClick));
+                new DialogInteropOptions { Dismissible = Dismissible, CloseOnBackdropClick = CloseOnBackdropClick });
         }
     }
 
