@@ -54,6 +54,13 @@ public partial class CyMultiCombobox<TValue> : CyFormFieldComponentBase<IEnumera
     public IReadOnlyList<CyOption<TValue>>? Items { get; set; }
 
     /// <summary>
+    /// Optional template for rendering each dropdown option. When omitted, <see cref="CyOption{TValue}.Text"/> is rendered.
+    /// Chip labels and accessible announcements continue to use <see cref="CyOption{TValue}.Text"/>.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<CyOption<TValue>>? OptionTemplate { get; set; }
+
+    /// <summary>
     /// Asked for the options matching the typed text. Receives a <see cref="CyComboboxRequest"/> and a token that is
     /// cancelled when the user types again.
     /// </summary>
