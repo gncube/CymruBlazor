@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <CymruBlazorPackageVersion>2.7.0</CymruBlazorPackageVersion>
+    <CymruBlazorPackageVersion>2.6.0</CymruBlazorPackageVersion>
   </PropertyGroup>
 
   <!--
@@ -18,7 +18,7 @@
   <ItemGroup Label="ASP.NET Core / Blazor">
     <!--
       MinVer computes a new CymruBlazor version on tag releases.
-      CymruBlazorPackageVersion defines the authoritative central package version (2.7.0)
+      CymruBlazorPackageVersion defines the authoritative central package version (2.6.0)
       consumed by samples and the demo application header.
     -->
     <PackageVersion Include="CymruBlazor" Version="$(CymruBlazorPackageVersion)" />
