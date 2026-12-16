@@ -6,13 +6,13 @@ This guide answers one question: **I have a new .NET/Blazor application and
 want to use the current CymruBlazor package — what do I need to install,
 configure and implement to get started correctly?**
 
-It documents the package as it is currently published in **v2.1.0**.
+It documents the package as it is currently published in **v2.6.0**.
 
 ---
 
 ## 0. Current status
 
-> **Status: Stable (2.x).** The current published version is `2.1.0`.
+> **Status: Stable (2.x).** The current published version is `2.6.0`.
 > CymruBlazor follows [Semantic Versioning](https://semver.org/): new
 > components and features arrive in minor releases, and breaking changes
 > are reserved for major releases.
@@ -27,7 +27,7 @@ It documents the package as it is currently published in **v2.1.0**.
 
 Versioning is derived entirely from git tags by
 [MinVer](https://github.com/adamralph/minver) (tag prefix `v`, e.g. tag
-`v2.1.0` → package version `2.1.0`).
+`v2.6.0` → package version `2.6.0`).
 
 ---
 
@@ -55,7 +55,7 @@ dotnet add package CymruBlazor
 or with an explicit version:
 
 ```bash
-dotnet add package CymruBlazor --version 2.1.0
+dotnet add package CymruBlazor --version 2.6.0
 ```
 
 Using [Central Package Management (CPM)](https://learn.microsoft.com/nuget/consume-packages/central-package-management)?
@@ -64,7 +64,7 @@ version in your project file:
 
 ```xml
 <!-- Directory.Packages.props -->
-<PackageVersion Include="CymruBlazor" Version="2.1.0" />
+<PackageVersion Include="CymruBlazor" Version="2.6.0" />
 ```
 
 ```xml
@@ -125,10 +125,15 @@ services from dependency injection during rendering. `AddCymruBlazor()` register
 | Service | Lifetime | Used by |
 |---|---|---|
 | `IComponentIdGenerator` | `Scoped` | Deterministic element IDs across all components (labels, `aria-describedby`, form inputs) |
-| `IThemeService` | `Scoped` | `CyThemeProvider`, and components reacting to runtime theme changes |
-| `IFocusManager` (`JsFocusManager`) | `Scoped` | `CyFocusTrap`, `CyDialog`, and `CyNavigation` mobile drawer |
+| `IThemeService` | `Scoped` | `CyThemeProvider`, `CyThemeToggle`, and components reacting to runtime theme changes |
+| `ICyLocalizer` | `Scoped` | `CyLocalizationProvider` for cascading Welsh/English component strings |
+| `IFocusManager` (`JsFocusManager`) | `Scoped` | `CyFocusTrap`, `CyDialog`, `CyConfirmDialog`, and `CyNavigation` mobile drawer |
+| `ILiveRegionRegistry` | `Scoped` | `CyLiveRegion` screen-reader announcements from `CyDataTable`, `CySortableList`, `CyRuleBuilder`, `CyCommandPalette` |
+| `SortableGroupRegistry` | `Scoped` | Cross-list movement between `CySortableList<TItem>` instances sharing a `Group` |
+| `ICyConfirmService` | `Scoped` | Confirmation dialogs rendered by `CyConfirmDialog` |
 | `IToastService` (`ToastService`) | `Scoped` | Injected into components to trigger accessible notifications rendered by `CyToastContainer` |
 | `IPackageVersionService` | `Scoped` | `CyFooter`'s optional `ShowVersion` parameter |
+| `ICyDiagnostics` | `Singleton` | Runtime diagnostic warnings configured via `AddCymruBlazor(options => ...)` |
 | Mediator pipeline (`IMediator`) | `Scoped` | `CyLiveRegion` announcements and internal notification dispatch |
 
 ---
@@ -145,10 +150,12 @@ and enums available across all pages and layouts:
 @using CymruBlazor.Components.Feedback
 @using CymruBlazor.Components.Forms
 @using CymruBlazor.Components.Layout
+@using CymruBlazor.Components.Localisation
 @using CymruBlazor.Components.Theming
 @using CymruBlazor.Components.Branding
 @using CymruBlazor.Components.Accessibility
 @using CymruBlazor.Enums
+@using CymruBlazor.Localisation
 @using CymruBlazor.Themes
 @using CymruBlazor.Accessibility.Notifications
 @using Mediator
@@ -158,14 +165,15 @@ and enums available across all pages and layouts:
 
 | Namespace | Key Components and Types |
 |---|---|
-| `CymruBlazor.Components.Layout` | `CyContainer`, `CyStack`, `CySidebar`, `CyCluster`, `CyGrid`, `CyCenter`, `CyHeader`, `CyNavigation`, `CyNavigationItem`, `CyHeroBanner`, `CyFooter`, `CyBreadcrumb`, `CyBreadcrumbItem`, `CyPageHeader`, `CySkipLink`, `CyTabs`, `CyTabPanel` |
-| `CymruBlazor.Components.Content` | `CyCard`, `CyAlert`, `CyIcon`, `CyTypography`, `CyBadge`, `CyAccordion`, `CyAccordionItem`, `CyCodeBlock`, `CyTooltip` |
-| `CymruBlazor.Components.Forms` | `CyTextBox`, `CySelect<TValue>`, `CyCheckbox`, `CyRadioGroup<TValue>`, `CyRadio`, `CyTextArea`, `CyDateInput`, `CyValidationSummary` |
-| `CymruBlazor.Components.Data` | `CyTable`, `CyPagination` |
-| `CymruBlazor.Components.Feedback` | `IToastService`, `CyToastContainer`, `CyProgress`, `CySpinner` |
+| `CymruBlazor.Components.Layout` | `CyContainer`, `CyStack`, `CySidebar`, `CyCluster`, `CyGrid`, `CyCenter`, `CyPage`, `CyPageHeader`, `CyPageSection`, `CyHeader`, `CyNavigation`, `CyNavigationItem`, `CyHeroBanner`, `CyFooter`, `CyBreadcrumb`, `CyBreadcrumbItem`, `CySkipLink`, `CyActionLink`, `CyBackLink`, `CyTabs`, `CyTabPanel`, `CyStepper`, `CyToolbar`, `CyDrawer`, `CyPopover`, `CyDropdownMenu`, `CyCommandPalette`, `CyMenu`, `CyUserNav`, `CyNotificationBell`, `CyWorkspace`, `CyWorkspacePane` |
+| `CymruBlazor.Components.Content` | `CyCard`, `CyAlert`, `CyIcon`, `CyTypography`, `CyBadge`, `CyAccordion`, `CyAccordionItem`, `CyCodeBlock`, `CyTooltip`, `CySummaryList`, `CySummaryRow`, `CyTaskList`, `CyTimeline`, `CyTimelineItem`, `CySortableList<TItem>`, `CyDragHandle`, `CyStatCard`, `CyEmptyState`, `CyAvatar`, `CyAvatarGroup`, `CyConfirmationPanel`, `CyDetails`, `CyInsetText`, `CyWarningCallout` |
+| `CymruBlazor.Components.Forms` | `CyField`, `CyTextBox`, `CyNumberInput<TValue>`, `CySelect<TValue>`, `CyCombobox<TValue>`, `CyMultiCombobox<TValue>`, `CyCheckbox`, `CyCheckboxGroup<TValue>`, `CyRadioGroup<TValue>`, `CyRadio`, `CySwitch`, `CySegmentedControl<TValue>`, `CyTextArea`, `CyDateInput`, `CyDatePicker`, `CyFileUpload`, `CyRuleBuilder`, `CyValidationSummary` |
+| `CymruBlazor.Components.Data` | `CyTable`, `CyDataTable<TItem>`, `CyPagination`, `CyTreeView<TItem>`, `CyTreeNode`, `CySparkline`, `CyBarChart` |
+| `CymruBlazor.Components.Feedback` | `IToastService`, `CyToastContainer`, `CyProgress`, `CySpinner`, `CySkeleton`, `CyUnsavedChanges` |
 | `CymruBlazor.Components.Button` | `CyButton` (`Variant`, `Size`, `Disabled`, `Loading`, `Href`, `Type`, `OnClick`) |
-| `CymruBlazor.Components.Accessibility` | `CyDialog`, `CyFocusTrap`, `CyLiveRegion`, `CyScreenReaderOnly` |
-| `CymruBlazor.Components.Theming` | `CyThemeProvider` |
+| `CymruBlazor.Components.Accessibility` | `CyDialog`, `CyConfirmDialog`, `CyFocusTrap`, `CyLiveRegion`, `CyScreenReaderOnly` |
+| `CymruBlazor.Components.Localisation` | `CyLocalizationProvider` |
+| `CymruBlazor.Components.Theming` | `CyThemeProvider`, `CyThemeToggle` |
 | `CymruBlazor.Components.Branding` | `CyBrandLogo`, `CyLanguageToggle` |
 | `CymruBlazor.Enums` | `ComponentSize`, `ComponentColour`, `ContainerSize`, `Orientation`, `TypographyVariant`, `ThemeMode`, `AppLanguage`, etc. |
 
@@ -179,40 +187,66 @@ and enums available across all pages and layouts:
 
 ---
 
+## 5a. Modern Blazor Web App Setup (Render Modes & Prerendering)
+
+In a .NET 10 Blazor Web App (`App.razor` + interactive Server / WebAssembly / Auto):
+
+- **Host (`App.razor`) vs Layout (`MainLayout.razor`)**: `App.razor` owns `<head>` (stylesheet `<link>`), `<body>`, `<Routes />`, and the `<script src="_framework/blazor.web.js"></script>` + optional `<script src="_content/CymruBlazor/js/cymrublazor.js"></script>`. `MainLayout.razor` owns `<CyThemeProvider>`, `<CyLocalizationProvider>`, `<CySkipLink>`, navigation landmarks, `<main id="main-content" tabindex="-1">`, and root overlays (`<CyToastContainer />`, `<CyLiveRegion />`, `<CyConfirmDialog />`).
+- **Interactive render modes**: Components that rely on browser events, focus management, or JS interop (`CyThemeProvider`, `CyDialog`, `CyPopover`, `CyDropdownMenu`, `CyCombobox`, `CyMultiCombobox`, `CyDatePicker`, `CySortableList`, `CyRuleBuilder`, `CyCommandPalette`, `CyFileUpload`) require an interactive render mode (`InteractiveServer`, `InteractiveWebAssembly`, or `InteractiveAuto`). Static SSR pages can render display primitives (`CyCard`, `CyBadge`, `CyTable`, `CySummaryList`, `CyTimeline`), but interactive controls will not respond until an interactive circuit/WASM runtime attaches.
+- **Prerendering boundaries**: During server prerendering, `IJSRuntime` is unavailable. CymruBlazor defers JS calls to `OnAfterRenderAsync(firstRender)` (for example `CyThemeProvider` calls `IThemeService.InitializeAsync()` after first render). In your own pages, never call `IJSRuntime` or `IFocusManager` in `OnInitialized`/`OnInitializedAsync`.
+
+### Theme Persistence and Initial Render
+
+- **Server prerender**: Without a server-known preference, the initial HTML renders with the default light tokens unless `InitialTheme` is passed to `<CyThemeProvider InitialTheme="ThemeMode.Dark" />`.
+- **Browser-side persistence**: When `<script src="_content/CymruBlazor/js/cymrublazor.js"></script>` is loaded in `App.razor` (or `wwwroot/index.html`), `CyThemeProvider` calls `IThemeService.InitializeAsync()` in `OnAfterRenderAsync(true)` to read the user's persisted `localStorage` preference or OS `prefers-color-scheme` and update `data-theme`.
+
+---
+
 ## 6. Layout and Shell Structure
 
-In `MainLayout.razor`, wrap the application shell inside `<CyThemeProvider>`:
+In `MainLayout.razor`, wrap the application shell inside `<CyThemeProvider>` and `<CyLocalizationProvider>`:
 
 ```razor
 @inherits LayoutComponentBase
-@inject IThemeService Theme
 
 <CyThemeProvider>
-    <!-- 1. Skip link MUST be first focusable element (WCAG 2.4.1) -->
-    <CySkipLink TargetId="main-content" />
+    <CyLocalizationProvider>
+        <!-- 1. Skip link MUST be first focusable element (WCAG 2.4.1) -->
+        <CySkipLink TargetId="main-content" />
 
-    <div class="app-shell">
-        <CyHeader Title="NHS Wales" />
+        <div class="app-shell">
+            <CyHeader Title="NHS Wales" />
 
-        <CyNavigation>
-            <CyNavigationItem Text="Home" Href="/" Match="NavLinkMatch.All" />
-            <CyNavigationItem Text="Patients" Href="/patients" />
-            <CyNavigationItem Text="Clinics" Href="/clinics" />
-        </CyNavigation>
+            <CyNavigation>
+                <CyNavigationItem Text="Home" Href="/" Match="NavLinkMatch.All" />
+                <CyNavigationItem Text="Patients" Href="/patients" />
+                <CyNavigationItem Text="Clinics" Href="/clinics" />
+            </CyNavigation>
 
-        <!-- 2. Main content landmark with matching id and tabindex for focus transfer -->
-        <main id="main-content" tabindex="-1">
-            @Body
-        </main>
+            <!-- 2. Main content landmark with matching id and tabindex for focus transfer -->
+            <main id="main-content" tabindex="-1">
+                @Body
+            </main>
 
-        <CyFooter Copyright="© 2026 Digital Health and Care Wales" ShowVersion="true" />
-    </div>
+            <CyFooter Copyright="© 2026 Digital Health and Care Wales" ShowVersion="true" />
+        </div>
 
-    <!-- 3. Global accessible toast container and screen reader live region -->
-    <CyToastContainer />
-    <CyLiveRegion />
+        <!-- 3. Global accessible toast container, live region, and confirmation dialog host -->
+        <CyToastContainer />
+        <CyLiveRegion />
+        <CyConfirmDialog />
+    </CyLocalizationProvider>
 </CyThemeProvider>
 ```
+
+### WCAG Consumer-Layout Checklist
+
+- [ ] **Skip link first**: `<CySkipLink TargetId="main-content" />` is the first focusable element in `MainLayout.razor`.
+- [ ] **Single main landmark**: `<main id="main-content" tabindex="-1">` wraps `@Body` so skip-link activation moves keyboard focus cleanly.
+- [ ] **Root live region & overlays**: `<CyLiveRegion />`, `<CyToastContainer />`, and `<CyConfirmDialog />` are mounted once at the layout root.
+- [ ] **Dialog & tooltip keyboard interaction**: `CyDialog` traps focus and closes on `Escape` (returning focus to the trigger); `CyTooltip` triggers on both hover and focus (WCAG 1.4.13) and dismisses on `Escape`.
+- [ ] **Minimum target sizing**: Interactive controls meet WCAG 2.5.8 (`>= 24x24` CSS px; `CySwitch` is 44x24px, `CyButton` and form inputs meet touch/pointer targets).
+- [ ] **Heading hierarchy**: `CyPageHeader` renders `<h1>`; nested `CyPageSection` / `CyWorkspacePane` / `CyTimelineItem` headings increment without skipping levels.
 
 ---
 
@@ -262,6 +296,13 @@ Form components integrate with Blazor's `<EditForm>` and support `DataAnnotation
     </CyButton>
 </EditForm>
 ```
+
+> **File Upload Security (`CyFileUpload`):** Client-side checks (`Accept`,
+> `MaxFileSize`, `MaxFiles`, `MaxTotalSize`) are **advisory UX only** and can be
+> bypassed by anyone not using your UI. Your server endpoint or upload handler
+> must re-validate file size, extension, and content (magic bytes), scan for
+> malware, generate a safe storage name, store outside the web root, and enforce
+> authorization. See [`docs/Recipes.md`](Recipes.md#document-upload) for a complete example.
 
 ---
 
@@ -364,14 +405,16 @@ WCAG 1.4.13 compliant tooltip triggering on both hover and focus:
 
 ## 11. Localisation Strategy (Welsh / English)
 
-Every component exposing user-facing text provides overridable string parameters
-(e.g., `AriaLabel`, `CloseLabel`, `DayLabel`, `MonthLabel`, `YearLabel`,
-`PreviousLabel`, `NextLabel`).
+CymruBlazor supports two complementary localisation layers:
 
-In consuming applications, inject an application string service (patterned after
-the Demo app's `AppStrings`) to cleanly map bilingual resources:
+1. **Built-in library strings (`CyLocalizationProvider` + `ICyLocalizer`)**:
+   Wrap your layout in `<CyLocalizationProvider>` and call `ICyLocalizer.SetLanguage(AppLanguage.Welsh)` (for example via `<CyLanguageToggle />`). Components automatically resolve their built-in English/Welsh `*Text` records.
+2. **Per-component overrides & consumer domain strings**:
+   Every component exposing user-facing text also accepts explicit `*Text` or string parameters (e.g., `CyDateInput`, `CyPagination`, `CyDataTable.Text`, `CyFileUpload.Text`, `CyRuleBuilder.Text`). Inject your own application string service (patterned after the Demo app's `AppStrings`, see [`docs/Recipes.md`](Recipes.md#localisation-example)) for domain headings, labels, and `lang="cy"`/`lang="en"` attributes:
 
 ```razor
+@inject ICyLocalizer Localizer
+
 <CyDateInput DayLabel="@Strings.DateDay"
              MonthLabel="@Strings.DateMonth"
              YearLabel="@Strings.DateYear"

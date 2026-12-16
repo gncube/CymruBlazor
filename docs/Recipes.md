@@ -208,3 +208,130 @@ right beside the expression.
 <p>Version v@(version)</p>
 <p>@(count)x @(unit)</p>
 ```
+
+## Clinical form
+
+A validated clinical intake form combining `CyNumberInput<TValue>`, `CyDatePicker`, `CyRadioGroup`, `CySwitch`, and `CyTextArea`.
+
+```razor
+<EditForm Model="_model" OnValidSubmit="SubmitAsync">
+    <DataAnnotationsValidator />
+    <CyValidationSummary Title="There is a problem" />
+
+    <CyStack Gap="ComponentSize.Medium">
+        <CyNumberInput TValue="decimal?" @bind-Value="_model.DosageMg"
+                       Label="Dosage" Unit="mg" Min="0.5m" Max="500m" Step="0.5m" Required="true" />
+
+        <CyDatePicker @bind-Value="_model.SampleCollectedDate"
+                      Label="Sample collection date"
+                      Max="@DateOnly.FromDateTime(DateTime.Today)" />
+
+        <CyRadioGroup @bind-Value="_model.Urgency" Label="Priority" Required="true">
+            <CyRadio Value="@("routine")" Label="Routine" />
+            <CyRadio Value="@("urgent")" Label="Urgent" />
+        </CyRadioGroup>
+
+        <CySwitch @bind-Value="_model.NotifyClinician" Label="Notify requesting clinician on result" />
+
+        <CyTextArea @bind-Value="_model.Notes" Label="Clinical notes" Rows="4" MaxLength="500" ShowCharacterCount="true" />
+
+        <CyButton Type="submit" Variant="ComponentColour.Primary">Save clinical record</CyButton>
+    </CyStack>
+</EditForm>
+```
+
+## Review summary
+
+A check-your-answers summary with inline change links and a confirmation panel.
+
+```razor
+<CySummaryList>
+    <CySummaryRow Key="Dosage" Value="@($"{_model.DosageMg} mg")" OnChange="@(() => EditStep(0))" />
+    <CySummaryRow Key="Priority" Value="@_model.Urgency" OnChange="@(() => EditStep(1))" />
+</CySummaryList>
+
+<CyConfirmationPanel Title="Test profile submitted" Reference="@_referenceNumber">
+    <p>The profile is now queued for governance review.</p>
+</CyConfirmationPanel>
+```
+
+## Rule authoring
+
+An eligibility or branching rule editor using `CyRuleBuilder` with live summary and explicit Save validation. Rule evaluation remains in your application's domain layer.
+
+```razor
+<CyRuleBuilder Label="Eligibility rule"
+               Fields="_ruleFields"
+               @bind-Value="_rule"
+               ShowIssues="_showIssues" />
+
+<CyInsetText>
+    <strong>Summary:</strong> @CyRuleSummary.Describe(_rule, _ruleFields)
+</CyInsetText>
+
+@code {
+    private CyRuleGroup _rule = new();
+    private bool _showIssues;
+    private readonly IReadOnlyList<CyRuleField> _ruleFields =
+    [
+        CyRuleField.Number("age", "Patient age"),
+        CyRuleField.Boolean("consent", "Consent recorded")
+    ];
+}
+```
+
+## Audit timeline
+
+Projecting governance audit entries onto `CyTimeline` and `CyTimelineItem`.
+
+```razor
+<CyTimeline Label="Profile audit history">
+    @foreach (var entry in _auditEntries)
+    {
+        <CyTimelineItem Title="@entry.EventLabel"
+                        Actor="@entry.Actor"
+                        Time="@entry.Timestamp.ToString("HH:mm, dd MMM yyyy")"
+                        DateTime="@entry.Timestamp"
+                        BadgeText="@entry.Action"
+                        Colour="@entry.Colour"
+                        Description="@entry.DiffSummary" />
+    }
+</CyTimeline>
+```
+
+## Searchable terminology
+
+Async coded-term selection with `CyMultiCombobox<TValue>` and `SelectedOptions` for stable chip labels.
+
+```razor
+<CyMultiCombobox TValue="string"
+                 Label="HPO phenotypes"
+                 ItemsProvider="SearchHpoAsync"
+                 SelectedOptions="_selectedChips"
+                 @bind-Value="_selectedCodes"
+                 Placeholder="Type at least 2 characters (e.g. HP:0001250)"
+                 MinSearchLength="2" />
+```
+
+## Document upload
+
+Attaching supporting documents or questionnaire file answers with `CyFileUpload`. Client-side checks (`Accept`, `MaxFileSize`, `MaxFiles`, `MaxTotalSize`) are advisory UX only — always re-validate size, extension, and magic bytes on the server.
+
+```razor
+<CyFileUpload Label="Supporting clinical documents"
+              HintText="PDF or PNG, up to 5 MB each."
+              Accept=".pdf,image/png"
+              Multiple="true"
+              MaxFiles="5"
+              MaxFileSize="5 * 1024 * 1024"
+              Upload="UploadDocumentAsync" />
+
+@code {
+    private async Task<CyUploadResult> UploadDocumentAsync(CyFileUploadContext ctx)
+    {
+        await using var stream = ctx.OpenReadStream();
+        // Send stream to your authenticated server API; re-validate content/magic bytes server-side.
+        return CyUploadResult.Success();
+    }
+}
+```
