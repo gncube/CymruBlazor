@@ -8,7 +8,7 @@ see `CONTRIBUTING.md` for the release process.
 Full detail for every release is also available as auto-generated
 [GitHub Releases](https://github.com/gncube/CymruBlazor/releases).
 
-## [Unreleased]
+## [2.7.0] - 2026-12-16
 
 ### Added
 
