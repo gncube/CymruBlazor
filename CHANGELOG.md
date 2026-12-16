@@ -8,6 +8,17 @@ see `CONTRIBUTING.md` for the release process.
 Full detail for every release is also available as auto-generated
 [GitHub Releases](https://github.com/gncube/CymruBlazor/releases).
 
+## [Unreleased]
+
+### Added
+
+- **`CyMultiCombobox<TValue>.OptionTemplate`** (`Forms`):
+  - Added optional `RenderFragment<CyOption<TValue>>? OptionTemplate` for rendering rich coded-term metadata in dropdown options while preserving `CyOption<TValue>.Text` for chip labels and accessible announcements.
+- **Documentation & Authoring Guides** (`Docs`):
+  - Updated `docs/CymruBlazor-Scaffold-Guide.md` from `v2.1.0` to `v2.6.0` with full namespace/component tables, modern Blazor Web App render-mode and prerendering guidance, application shell & theme persistence recipes, WCAG consumer-layout checklist, and Welsh/English localisation guidance.
+  - Expanded `docs/Recipes.md` with clinical form, review summary, rule authoring, audit timeline, searchable terminology, and document upload recipes.
+  - Added `docs/Baseline-Verification-v2.6.0.md` and `docs/Authoring-Composition-And-Gap-Register.md` with ATDD validation coverage (`AuthoringWorkflowAcceptanceTests`).
+
 ## [2.6.0] - 2026-12-04
 
 Minor release introducing pure-Blazor zero-JS SVG charts (`CySparkline`, `CyBarChart`), a WAI-ARIA tree view (`CyTreeView`), and a modal command palette (`CyCommandPalette`).
