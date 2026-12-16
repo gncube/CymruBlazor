@@ -8,6 +8,13 @@ see `CONTRIBUTING.md` for the release process.
 Full detail for every release is also available as auto-generated
 [GitHub Releases](https://github.com/gncube/CymruBlazor/releases).
 
+## [2.7.1] - 2026-12-16
+
+### Fixed
+
+- **`DialogInteropOptions` WASM Trimming** (`Accessibility`, `Layout`):
+  - Removed the parameterized constructor from `DialogInteropOptions` and updated `CyDialog` and `CyDrawer` to use object initializers so `System.Text.Json` does not fail with `ConstructorContainsNullParameterNames` in trimmed Blazor WebAssembly.
+
 ## [2.7.0] - 2026-12-16
 
 ### Added
