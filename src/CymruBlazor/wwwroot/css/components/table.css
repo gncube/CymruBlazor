@@ -12,6 +12,11 @@
   border-radius: var(--cymru-radius-md);
 }
 
+.cy-table__scroll--sticky {
+  max-block-size: var(--cy-table-max-height, none);
+  overflow-y: auto;
+}
+
 /* The scroll region is a keyboard tab stop (see CyTable.razor.cs) - give
    it the same focus ring as every other focusable element rather than
    letting the browser default (or none) show through. */
@@ -76,6 +81,14 @@
   font-weight: var(--cymru-font-weight-semibold);
   color: var(--cymru-color-text-muted);
   border-block-end: var(--cymru-border-width-medium) solid var(--cymru-color-border-strong);
+}
+
+.cy-table--sticky thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--cymru-z-base);
+  background-color: var(--cymru-color-surface);
+  color: var(--cymru-color-text);
 }
 
 .cy-table tbody tr:hover {

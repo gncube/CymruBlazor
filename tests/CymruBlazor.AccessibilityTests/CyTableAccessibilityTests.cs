@@ -55,4 +55,22 @@ public sealed class CyTableAccessibilityTests : AxeTestBase
         // Assert
         result.Violations.ShouldBeEmpty();
     }
+
+    [Theory]
+    [InlineData("light")]
+    [InlineData("dark")]
+    [InlineData("high-contrast")]
+    public async Task Should_Have_No_Violations_With_MaxHeight_Sticky_Header(string theme)
+    {
+        // Act
+        var markup = Render<CyTable>(parameters => parameters
+            .Add(p => p.Caption, "Waiting list by specialty")
+            .Add(p => p.MaxHeight, "12rem")
+            .Add(p => p.ChildContent, Rows)).Markup;
+
+        var result = await ScanMarkupAsync(markup, theme);
+
+        // Assert
+        result.Violations.ShouldBeEmpty();
+    }
 }

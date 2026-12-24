@@ -65,17 +65,43 @@ public partial class CyTable : CyLayoutComponentBase
     [Parameter]
     public bool Wrap { get; set; }
 
+    /// <summary>
+    /// Limits the height of the scrolling region to a plain CSS length such as
+    /// <c>24rem</c> and enables vertical scrolling with a sticky column header.
+    /// Requires the default <see cref="ScrollContainer"/> (<see langword="true"/>)
+    /// to create the scroll region; when <see cref="ScrollContainer"/> is
+    /// <see langword="false"/>, no scroll region or sticky header is applied.
+    /// </summary>
+    [Parameter]
+    public string? MaxHeight { get; set; }
+
     protected override string BaseCssClass => "cy-table";
+
+    private bool IsSticky => ScrollContainer && !string.IsNullOrWhiteSpace(MaxHeight);
 
     private string ScrollContainerId => $"{Id}-scroll";
 
     private string CaptionId => $"{Id}-caption";
+
+    private string ScrollContainerCssClass =>
+        CssBuilder.Empty
+            .AddClass("cy-table__scroll")
+            .AddClass("cy-table__scroll--sticky", IsSticky)
+            .Build();
+
+    private string? ScrollContainerCssStyle =>
+        IsSticky
+            ? StyleBuilder.Empty
+                .AddStyle("--cy-table-max-height", MaxHeight)
+                .Build()
+            : null;
 
     protected override string BuildCssClass() =>
         CssBuilder.Empty
             .AddClass(BaseCssClass)
             .AddClass(Class)
             .AddClass("cy-table--wrap", Wrap)
+            .AddClass("cy-table--sticky", IsSticky)
             .Build();
 
     protected override void ValidateParameters()
@@ -87,5 +113,7 @@ public partial class CyTable : CyLayoutComponentBase
             throw new InvalidOperationException(
                 $"{nameof(CyTable)}.{nameof(Caption)} must not be empty - every table needs an accessible name.");
         }
+
+        CssLength.Require(MaxHeight, nameof(CyTable), nameof(MaxHeight));
     }
 }

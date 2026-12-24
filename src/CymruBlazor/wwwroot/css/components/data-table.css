@@ -155,21 +155,6 @@
   cursor: progress;
 }
 
-/* ---- sticky header (MaxHeight) */
-
-.cy-data-table--sticky .cy-table__scroll {
-  max-block-size: var(--cy-data-table-max-height, none);
-  overflow-y: auto;
-}
-
-.cy-data-table--sticky thead th {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: var(--cymru-z-base);
-  background-color: var(--cymru-color-surface);
-  color: var(--cymru-color-text);
-}
-
 /* ---- footer */
 
 .cy-data-table__footer {
@@ -492,6 +477,12 @@
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     border: 0;
+  }
+
+  .cy-data-table--responsive .cy-table--sticky thead th {
+    position: static;
+    inset-block-start: auto;
+    z-index: auto;
   }
 
   .cy-data-table--responsive thead tr.cy-data-table__filter-row {
