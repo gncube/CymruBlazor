@@ -3,11 +3,11 @@
   <PropertyGroup>
     <!-- Target -->
     <TargetFramework>net10.0</TargetFramework>
-    <Version>2.7.1</Version>
+    <Version>2.8.0</Version>
 
     <!-- Ensure AssemblyVersion reflects minor releases to prevent WebAssembly typeref binding to stale cached assemblies -->
-    <AssemblyVersion>2.7.0.0</AssemblyVersion>
-    <FileVersion>2.7.1.0</FileVersion>
+    <AssemblyVersion>2.8.0.0</AssemblyVersion>
+    <FileVersion>2.8.0.0</FileVersion>
     <Deterministic>true</Deterministic>
 
     <!-- Generate unique bundle fingerprint on static assets -->

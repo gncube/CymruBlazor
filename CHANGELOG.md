@@ -8,6 +8,20 @@ see `CONTRIBUTING.md` for the release process.
 Full detail for every release is also available as auto-generated
 [GitHub Releases](https://github.com/gncube/CymruBlazor/releases).
 
+## [2.8.0] - 2026-12-24
+
+### Added
+
+- **`CyTable.MaxHeight`** (`Data`):
+  - Added optional `string? MaxHeight` parameter (validated with `CssLength.Require`) to cap `.cy-table__scroll` (`max-block-size` and `overflow-y: auto`) and stick `thead th` using design tokens (`cy-table--sticky`), remaining a no-op when `ScrollContainer="false"`.
+
+### Changed
+
+- **`CyDataTable` Sticky Header Delegation** (`Data`):
+  - Delegated `CyDataTable.MaxHeight` to the nested `CyTable`, removed the duplicated `cy-data-table--sticky` class and CSS, and reset sticky `thead th` positioning in responsive stacked-row mode (`@media (max-width: 768px)`).
+- **Demo Documentation** (`Demo`):
+  - Added an interactive sticky-header toggle, scrollable rows, and bilingual API documentation to `CyTablePage` (`/data/table`) and a `Sticky header (MaxHeight)` example to `CyDataTablePage` (`/data/data-table`).
+
 ## [2.7.1] - 2026-12-16
 
 ### Fixed
