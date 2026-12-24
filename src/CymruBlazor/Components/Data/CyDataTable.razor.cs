@@ -378,7 +378,6 @@ public partial class CyDataTable<TItem> : CyComponentBase, IDisposable
     protected override string BuildCssClass() =>
         CssBuilder.Empty
             .AddClass(BaseCssClass)
-            .AddClass("cy-data-table--sticky", !string.IsNullOrWhiteSpace(MaxHeight))
             .AddClass("cy-data-table--busy", Loading)
             .AddClass("cy-data-table--responsive", Responsive)
             .AddClass(Class)
@@ -387,7 +386,6 @@ public partial class CyDataTable<TItem> : CyComponentBase, IDisposable
     /// <inheritdoc />
     protected override string BuildCssStyle() =>
         StyleBuilder.Empty
-            .AddStyle("--cy-data-table-max-height", MaxHeight)
             .AddStyle(Style)
             .Build();
 

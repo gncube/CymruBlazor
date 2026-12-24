@@ -84,4 +84,71 @@ public sealed class CyTableTests : TestContextBase
                 .Add(p => p.Caption, string.Empty)
                 .Add(p => p.ChildContent, SimpleRows)));
     }
+
+    [Fact]
+    public void Should_Not_Apply_Sticky_Modifier_Or_MaxHeight_By_Default()
+    {
+        // Act
+        var cut = Render<CyTable>(parameters => parameters
+            .Add(p => p.Caption, "Waiting list by specialty")
+            .Add(p => p.ChildContent, SimpleRows));
+
+        // Assert
+        var region = cut.Find("div.cy-table__scroll");
+        region.ClassList.ShouldNotContain("cy-table__scroll--sticky");
+        (region.GetAttribute("style") ?? string.Empty).ShouldNotContain("--cy-table-max-height");
+
+        var table = cut.Find("table.cy-table");
+        table.ClassList.ShouldNotContain("cy-table--sticky");
+    }
+
+    [Fact]
+    public void Should_Apply_MaxHeight_And_Sticky_Class_When_Set()
+    {
+        // Act
+        var cut = Render<CyTable>(parameters => parameters
+            .Add(p => p.Caption, "Waiting list by specialty")
+            .Add(p => p.MaxHeight, "24rem")
+            .Add(p => p.ChildContent, SimpleRows));
+
+        // Assert
+        var region = cut.Find("div.cy-table__scroll");
+        region.ClassList.ShouldContain("cy-table__scroll--sticky");
+        var style = region.GetAttribute("style")!;
+        style.Replace(" ", string.Empty).ShouldContain("--cy-table-max-height:24rem");
+
+        cut.Find("table.cy-table").ClassList.ShouldContain("cy-table--sticky");
+    }
+
+    [Theory]
+    [InlineData("calc(1px+2px)")]
+    [InlineData("24rem;color:red")]
+    [InlineData("url(x)")]
+    [InlineData("")]
+    public void Should_Reject_Invalid_MaxHeight_Css_Length(string badLength)
+    {
+        // Act & Assert
+        Should.Throw<InvalidOperationException>(() =>
+            Render<CyTable>(parameters => parameters
+                .Add(p => p.Caption, "Waiting list by specialty")
+                .Add(p => p.MaxHeight, badLength)
+                .Add(p => p.ChildContent, SimpleRows)));
+    }
+
+    [Fact]
+    public void Should_Not_Apply_Sticky_Modifier_Or_MaxHeight_When_ScrollContainer_Is_False()
+    {
+        // Act
+        var cut = Render<CyTable>(parameters => parameters
+            .Add(p => p.Caption, "Waiting list by specialty")
+            .Add(p => p.ScrollContainer, false)
+            .Add(p => p.MaxHeight, "24rem")
+            .Add(p => p.ChildContent, SimpleRows));
+
+        // Assert
+        cut.FindAll("div.cy-table__scroll").Count.ShouldBe(0);
+        var table = cut.Find("table.cy-table");
+        table.ClassList.ShouldNotContain("cy-table--sticky");
+        (table.GetAttribute("style") ?? string.Empty).ShouldNotContain("--cy-table-max-height");
+    }
 }

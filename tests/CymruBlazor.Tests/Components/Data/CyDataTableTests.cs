@@ -167,11 +167,15 @@ public sealed class CyDataTableTests : TestContextBase
     public void Should_Apply_MaxHeight_And_Reject_Anything_That_Is_Not_A_Plain_Length()
     {
         var cut = RenderTable(p => p.Add(c => c.MaxHeight, "24rem"));
-        var style = cut.Find(".cy-data-table").GetAttribute("style")!;
 
-        style.Replace(" ", string.Empty)
-            .ShouldContain("--cy-data-table-max-height:24rem");
-        cut.Find(".cy-data-table").ClassList.ShouldContain("cy-data-table--sticky");
+        var scroll = cut.Find(".cy-table__scroll");
+        scroll.ClassList.ShouldContain("cy-table__scroll--sticky");
+        scroll.GetAttribute("style")!.Replace(" ", string.Empty)
+            .ShouldContain("--cy-table-max-height:24rem");
+
+        cut.Find("table.cy-table").ClassList.ShouldContain("cy-table--sticky");
+        cut.Find(".cy-data-table").ClassList.ShouldNotContain("cy-data-table--sticky");
+        cut.FindComponent<CyTable>().Instance.MaxHeight.ShouldBe("24rem");
 
         foreach (var bad in new[] { "calc(1px+2px)", "24rem;color:red", "url(x)" })
         {

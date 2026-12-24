@@ -27,7 +27,7 @@
 
         <span class="cb-panel-caption">@(Strings.Language == AppLanguage.Welsh ? "Rhagolwg" : "Preview")</span>
         <div class="cb-workbench-preview" style="justify-content: flex-start;">
-            <CyTable Caption="@(Strings.Language == AppLanguage.Welsh ? "Nifer y cleifion sy'n aros fesul arbenigedd" : "Number of patients waiting per specialty")" CaptionVisuallyHidden="_captionVisuallyHidden" ScrollContainer="_scrollContainer">
+            <CyTable Caption="@(Strings.Language == AppLanguage.Welsh ? "Nifer y cleifion sy'n aros fesul arbenigedd" : "Number of patients waiting per specialty")" CaptionVisuallyHidden="_captionVisuallyHidden" ScrollContainer="_scrollContainer" MaxHeight="@(_stickyHeader ? "12rem" : null)">
                 <thead>
                     <tr>
                         <th scope="col">@(Strings.Language == AppLanguage.Welsh ? "Arbenigedd" : "Specialty")</th>
@@ -51,6 +51,31 @@
                         <td>326</td>
                         <td><CyBadge Variant="ComponentColour.Warning">@(Strings.Language == AppLanguage.Welsh ? "4 mewn perygl" : "4 at risk")</CyBadge></td>
                     </tr>
+                    <tr>
+                        <th scope="row">@(Strings.Language == AppLanguage.Welsh ? "Awdioleg" : "Audiology")</th>
+                        <td>142</td>
+                        <td><CyBadge Variant="ComponentColour.Success">@(Strings.Language == AppLanguage.Welsh ? "Dim" : "None")</CyBadge></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">@(Strings.Language == AppLanguage.Welsh ? "Offthalmoleg" : "Ophthalmology")</th>
+                        <td>275</td>
+                        <td><CyBadge Variant="ComponentColour.Warning">@(Strings.Language == AppLanguage.Welsh ? "6 mewn perygl" : "6 at risk")</CyBadge></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">@(Strings.Language == AppLanguage.Welsh ? "Niwroleg" : "Neurology")</th>
+                        <td>164</td>
+                        <td><CyBadge Variant="ComponentColour.Danger">@(Strings.Language == AppLanguage.Welsh ? "11 mewn perygl" : "11 at risk")</CyBadge></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">@(Strings.Language == AppLanguage.Welsh ? "Gastroenteroleg" : "Gastroenterology")</th>
+                        <td>198</td>
+                        <td><CyBadge Variant="ComponentColour.Warning">@(Strings.Language == AppLanguage.Welsh ? "3 mewn perygl" : "3 at risk")</CyBadge></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">@(Strings.Language == AppLanguage.Welsh ? "Pediatreg" : "Paediatrics")</th>
+                        <td>95</td>
+                        <td><CyBadge Variant="ComponentColour.Success">@(Strings.Language == AppLanguage.Welsh ? "Dim" : "None")</CyBadge></td>
+                    </tr>
                 </tbody>
             </CyTable>
         </div>
@@ -59,6 +84,7 @@
             <DemoPropertyControls>
                 <DemoPropertySwitch Label="@(Strings.Language == AppLanguage.Welsh ? "Cuddio capsiwn yn weledol" : "Visually hide caption")" @bind-Value="_captionVisuallyHidden" />
                 <DemoPropertySwitch Label="@(Strings.Language == AppLanguage.Welsh ? "Cynhwysydd sgrolio" : "Scroll container")" @bind-Value="_scrollContainer" />
+                <DemoPropertySwitch Label="@(Strings.Language == AppLanguage.Welsh ? "Pennawd gludiog (MaxHeight)" : "Sticky header (MaxHeight)")" @bind-Value="_stickyHeader" />
             </DemoPropertyControls>
 
             <div class="cb-playground-panel" style="padding:0; background:none; border:none;">
@@ -115,6 +141,7 @@ else
     private Tab _activeTab = Tab.Examples;
     private bool _captionVisuallyHidden;
     private bool _scrollContainer = true;
+    private bool _stickyHeader;
 
     protected override void OnInitialized() => Strings.Changed += HandleStringsChanged;
     private void HandleStringsChanged() => InvokeAsync(StateHasChanged);
@@ -122,7 +149,7 @@ else
 
     private string GeneratedCode =>
         $"""
-        <CyTable Caption="{(Strings.Language == AppLanguage.Welsh ? "Nifer y cleifion sy'n aros fesul arbenigedd" : "Number of patients waiting per specialty")}"{(_captionVisuallyHidden ? "\n        CaptionVisuallyHidden=\"true\"" : "")}{(!_scrollContainer ? "\n        ScrollContainer=\"false\"" : "")}>
+        <CyTable Caption="{(Strings.Language == AppLanguage.Welsh ? "Nifer y cleifion sy'n aros fesul arbenigedd" : "Number of patients waiting per specialty")}"{(_captionVisuallyHidden ? "\n        CaptionVisuallyHidden=\"true\"" : "")}{(!_scrollContainer ? "\n        ScrollContainer=\"false\"" : "")}{(_stickyHeader ? "\n        MaxHeight=\"12rem\"" : "")}>
             <thead>
                 <tr>
                     <th scope="col">{(Strings.Language == AppLanguage.Welsh ? "Arbenigedd" : "Specialty")}</th>
@@ -146,12 +173,14 @@ else
             new("Caption", "string", "-", "Capsiwn y tabl — gofynnol, fel bod gan bob tabl enw hygyrch a chrynodeb testun plaen."),
             new("CaptionVisuallyHidden", "bool", "false", "Yn cadw'r capsiwn yn y goeden hygyrchedd ond yn ei guddio'n weledol — defnyddiwch pan fydd pennawd blaenorol eisoes yn enwi'r tabl ar gyfer defnyddwyr sy'n gweld."),
             new("ScrollContainer", "bool", "true", "Yn lapio'r tabl mewn rhanbarth sy'n sgrolio'n llorweddol ac sy'n hygyrch i fysellfwrdd (role=\"region\", tabindex=\"0\") fel y gellir cyrraedd tabl llydan heb lygoden yn lle gorlifo'n ddistaw."),
+            new("MaxHeight", "string?", "null", "Hyd CSS plaen dewisol (er enghraifft \"24rem\") sy'n cyfyngu uchder y rhanbarth sgrolio ac yn galluogi sgrolio fertigol gyda phennawd gludiog. I ffwrdd yn ddiofyn; mae angen ScrollContainer=\"true\"."),
             new("ChildContent", "RenderFragment", "-", "Eich marcio <thead>/<tbody> eich hun, gan gynnwys scope=\"col\"/scope=\"row\" ar eich elfennau <th> eich hun.")
         ]
         : [
             new("Caption", "string", "-", "The table's caption - required, so every table has an accessible name and a plain-text summary."),
             new("CaptionVisuallyHidden", "bool", "false", "Keeps the caption in the accessibility tree but hides it visually - use when a preceding heading already names the table for sighted users."),
             new("ScrollContainer", "bool", "true", "Wraps the table in a horizontally scrollable, keyboard-focusable region (role=\"region\", tabindex=\"0\") so a wide table can be reached without a mouse instead of silently overflowing."),
+            new("MaxHeight", "string?", "null", "Optional plain CSS length (for example \"24rem\") that caps the scroll region height and enables vertical scrolling with a sticky header. Off by default; requires ScrollContainer=\"true\"."),
             new("ChildContent", "RenderFragment", "-", "Your own <thead>/<tbody> markup, including scope=\"col\"/scope=\"row\" on your own <th> elements.")
         ];
 
