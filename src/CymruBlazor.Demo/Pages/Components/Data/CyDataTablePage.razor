@@ -94,6 +94,15 @@
         </CyDataTable>
     </div>
 
+    <h2 class="cb-section-title">Sticky header (MaxHeight)</h2>
+    <div class="cb-workbench-preview" style="justify-content: flex-start; align-items: stretch; flex-direction: column;">
+        <p class="cb-panel-caption" style="text-transform:none; letter-spacing:0; margin-bottom: var(--cymru-space-2);">
+            Set <code>MaxHeight</code> (for example <code>16rem</code> or <code>24rem</code>) to cap the <code>CyTable</code> scroll container and keep column headers sticky while rows scroll vertically. Off by default.
+        </p>
+        <CyDataTable TItem="Appointment" Caption="Scrollable Appointments" Columns="_columns" Items="_appointments"
+                     MaxHeight="16rem" RowLabel="a => a.Patient" KeySelector="a => a.Id" />
+    </div>
+
     <h2 class="cb-section-title">Welsh phrases</h2>
     <div class="cb-workbench-preview" style="justify-content: flex-start; align-items: stretch; flex-direction: column;">
         <CyDataTable TItem="Appointment" Caption="Apwyntiadau" Columns="_columns" Items="_appointments" PageSize="3" Text="_welshText" />
@@ -230,6 +239,7 @@ else
                      @bind-SelectedItems="_selected"
                      ShowSelectAllAcrossPages="true"
                      ShowSearch="true"
+                     MaxHeight="24rem"
                      Responsive="true">
             <BulkActions Context="selectedItems">
                 <CyButton Variant="ComponentColour.Secondary" Size="ComponentSize.Small" OnClick="() => NotifySelected(selectedItems)">
@@ -274,7 +284,7 @@ else
         new("PageSizeChanged", "EventCallback<int>", "-", "Raised when the user picks another page size."),
         new("OnSortChanged", "EventCallback<CyDataSortChange>", "-", "Raised once after each sort change with the new key (null when cleared) and direction, in addition to SortKeyChanged and SortDescendingChanged."),
         new("Loading / EmptyContent / Toolbar / RowActions", "-", "-", "Loading state, empty message, filters above, per-row actions."),
-        new("MaxHeight", "string?", "null", "A plain length; keeps the header row in view."),
+        new("MaxHeight", "string?", "null", "Optional plain CSS length (for example \"24rem\") passed to CyTable to cap the scroll container height and keep the header row sticky while scrolling vertically. Off by default."),
         new("RefreshAsync()", "Task", "-", "Reload the data keeping sort, page and selection."),
         new("Text", "CyDataTableText?", "null", "Every phrase and announcement, for Welsh.")
     ];
