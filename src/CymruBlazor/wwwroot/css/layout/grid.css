@@ -651,8 +651,10 @@
 
     /* The open drawer is a programmatic focus target (tabindex="-1") for
        CyFocusTrap-style containment; it is not a control, so no ring. */
-    .cy-sidebar--mobile-open:focus {
+    .cy-sidebar--mobile-open:focus,
+    .cy-sidebar--mobile-open:focus-visible {
         outline: none;
+        box-shadow: none;
     }
 
     /* State=Hidden describes the desktop rail; an open drawer always shows

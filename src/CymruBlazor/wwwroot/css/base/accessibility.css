@@ -45,6 +45,21 @@
   box-shadow: none;
 }
 
+/*
+ * Non-interactive programmatic focus targets (e.g. Blazor <FocusOnNavigate>
+ * headings and <main id="main-content" tabindex="-1"> skip-link targets)
+ * receive tabindex="-1" solely for screen-reader announcements and Tab-order
+ * reset; they are not interactive controls and must not display a focus ring.
+ * Interactive roving-tabindex widgets (role="tab", "menuitem", "treeitem",
+ * etc.) are intentionally unaffected so keyboard focus stays visible there.
+ */
+
+:is(h1, h2, h3, h4, h5, h6, main, [role="main"])[tabindex="-1"]:focus,
+:is(h1, h2, h3, h4, h5, h6, main, [role="main"])[tabindex="-1"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 /* ==========================================================================
    Text Selection
    ========================================================================== */
