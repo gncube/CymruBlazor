@@ -8,6 +8,14 @@ see `CONTRIBUTING.md` for the release process.
 Full detail for every release is also available as auto-generated
 [GitHub Releases](https://github.com/gncube/CymruBlazor/releases).
 
+## [2.8.1] - 2026-12-29
+
+### Fixed
+
+- **Programmatic Focus Ring Suppression** (`Accessibility`, `Layout`):
+  - Suppressed `outline` and `box-shadow` on non-interactive programmatic focus targets (`:is(h1, h2, h3, h4, h5, h6, main, [role="main"])[tabindex="-1"]:focus` and `:focus-visible`) in `base/accessibility.css` so Blazor `<FocusOnNavigate>` headings and `<CySkipLink>` main landmarks no longer render a spurious yellow focus ring on navigation while preserving visible keyboard focus on all interactive controls and roving-tabindex ARIA widgets.
+  - Updated `.cy-sidebar--mobile-open:focus` in `layout/grid.css` to cover `:focus-visible` and clear both `outline: none` and `box-shadow: none`.
+
 ## [2.8.0] - 2026-12-24
 
 ### Added
